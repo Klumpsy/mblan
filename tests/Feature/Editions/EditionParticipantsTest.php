@@ -50,7 +50,7 @@ it('lets an admin attach and detach participants on an edition', function () {
             'ownerRecord' => $this->old,
             'pageClass' => EditEdition::class,
         ])
-        ->callTableAction('attach', data: ['recordId' => $player->id]);
+        ->callTableAction('attach', data: ['recordId' => [$player->id]]);
 
     expect($this->old->participants()->pluck('users.id')->all())->toBe([$player->id]);
 });
