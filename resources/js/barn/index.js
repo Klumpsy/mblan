@@ -76,7 +76,7 @@ function open(spot) {
     barn.setPanel(!wall);
     if (wall) {
         $('panel').classList.remove('on');
-        setTimeout(() => current === 'fotos' && openGallery(), barn.flat ? 0 : Math.min(2900, Math.max(1500, walk + 900)));
+        setTimeout(() => current === 'fotos' && openGallery(), barn.flat ? 0 : Math.min(3600, Math.max(1500, walk + 1500)));
     } else {
         fillPanel(`p-${edition.key}-${spot}`);
     }
