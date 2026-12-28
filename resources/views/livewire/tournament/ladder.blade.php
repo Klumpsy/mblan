@@ -3,14 +3,14 @@
     <div class="relative border-b border-primary-500/15 bg-forge-graphite/60 p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <h3 class="font-display text-2xl font-bold uppercase tracking-wide text-white">{{ $t->name }}</h3>
+                <h3 class="font-display text-2xl font-bold text-white">{{ $t->name }}</h3>
                 <p class="mt-1 text-xs uppercase tracking-widest text-primary-400/80">
                     {{ $t->game?->name }} &middot; {{ $scoreLabel }}
                     @if (!$t->higher_is_better) &middot; laagste wint @endif
                 </p>
             </div>
             @if ($t->is_active)
-                <span class="inline-flex items-center gap-2 font-display text-xs uppercase tracking-widest text-primary-300">
+                <span class="inline-flex items-center gap-2 font-display text-xsst text-primary-300">
                     <span class="relative flex h-2.5 w-2.5">
                         <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary-400 opacity-75"></span>
                         <span class="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary-400"></span>
@@ -18,28 +18,28 @@
                     Live
                 </span>
             @elseif ($t->concluded)
-                <span class="font-display text-xs uppercase tracking-widest text-forge-steel/50">Afgerond</span>
+                <span class="font-display text-xsst text-forge-steel/50">Afgerond</span>
             @endif
         </div>
 
         {{-- Sign-up: reserve a spot to play. Closes once the tournament is concluded. --}}
         <div class="mt-5 border-t border-primary-500/10 pt-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <span class="font-pixel text-[9px] uppercase tracking-[0.2em] text-forge-steel/60">
+                <span class="font-sans font-semibold text-sm text-forge-steel/60">
                     {{ $registrationCount }} {{ $registrationCount === 1 ? 'aanmelding' : 'aanmeldingen' }}
                 </span>
 
                 @if (! $t->concluded)
                     <button type="button" wire:click="toggleRegister" wire:loading.attr="disabled"
                         @class([
-                            'clip-corner px-4 py-2 font-display text-xs uppercase tracking-widest transition disabled:opacity-50',
+                            'clip-corner px-4 py-2 font-display text-xsst transition disabled:opacity-50',
                             'metal-edge text-forge-steel hover:text-white' => $isRegistered,
                             'btn-wood' => ! $isRegistered,
                         ])>
                         {{ $isRegistered ? 'Afmelden' : 'Meld je aan' }}
                     </button>
                 @else
-                    <span class="font-pixel text-[8px] uppercase tracking-widest text-forge-steel/40">Aanmelden gesloten</span>
+                    <span class="font-sans font-semibold text-sm text-forge-steel/40">Aanmelden gesloten</span>
                 @endif
             </div>
 
@@ -88,7 +88,7 @@
                     <div class="flex flex-col items-center justify-end {{ $order[$i] ?? 'order-2' }}">
                         <div class="mb-2 text-center">
                             @foreach ($group as $row)
-                                <div class="font-display text-sm font-bold uppercase tracking-wide text-white truncate max-w-[9rem]">{{ $row['name'] }}</div>
+                                <div class="font-display text-sm font-bold text-white truncate max-w-[9rem]">{{ $row['name'] }}</div>
                             @endforeach
                             <div class="font-display text-lg {{ $medals[$rank] ?? 'text-primary-300' }}">{{ $group->first()['score'] }}</div>
                         </div>

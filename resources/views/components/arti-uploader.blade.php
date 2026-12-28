@@ -17,13 +17,8 @@
     class="fixed inset-0 z-[80] flex items-center justify-center bg-forge-black/75 backdrop-blur-sm"
 >
     <div class="clip-corner metal-edge flex flex-col items-center gap-4 bg-forge-graphite/90 px-10 py-8 text-center">
-        <img
-            src="{{ \App\Models\Edition::current()?->sceneryMascot() ?? asset('images/farm/arti.png') }}"
-            alt="Arti"
-            class="pixel h-16 w-16"
-            style="animation: sprite-bob 0.3s steps(2, end) infinite;"
-        />
-        <p class="font-pixel text-[10px] uppercase leading-relaxed tracking-widest text-primary-300">
+        <x-arti class="h-20 w-20 object-contain" />
+        <p class="font-sans font-semibold text-sm leading-relaxed text-primary-300">
             Arti sjouwt je foto<br>naar de schuur...
         </p>
     </div>

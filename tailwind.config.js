@@ -14,8 +14,8 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ["Montserrat", ...defaultTheme.fontFamily.sans],
-                display: ["'Chakra Petch'", ...defaultTheme.fontFamily.sans],
+                sans: ["Figtree", ...defaultTheme.fontFamily.sans],
+                display: ["var(--font-display)", "Figtree", ...defaultTheme.fontFamily.sans],
                 pixel: ["'Press Start 2P'", "'Chakra Petch'", "monospace"],
             },
             colors: {
@@ -35,12 +35,12 @@ export default {
                 },
                 // Fixed brand tokens for the dark "forge in a barn" aesthetic.
                 forge: {
-                    black: "#050807",
-                    forest: "#0E1A16",
-                    graphite: "#1A1A1A",
-                    panel: "#111d18",
-                    steel: "#AEB5B3",
-                    mint: "#C7FFE0",
+                    black: "#07080f",
+                    forest: "#0b0d1a",
+                    graphite: "#161a2e",
+                    panel: "#10132a",
+                    steel: "#c6cae6",
+                    mint: "#eef0ff",
                 },
                 secondary: {
                     50: "#EFF6FF",

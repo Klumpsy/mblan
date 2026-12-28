@@ -8,7 +8,7 @@
     </x-slot>
 
     <x-slot name="content">
-        <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white">
+        <h3 class="font-display text-lg font-bold text-white">
             @if ($this->enabled)
                 @if ($showingConfirmation)
                     {{ __('Voltooi het inschakelen van tweestapsverificatie.') }}

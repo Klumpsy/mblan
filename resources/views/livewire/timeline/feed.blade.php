@@ -8,8 +8,8 @@
             <img src="{{ auth()->user()->profile_photo_url }}" alt="{{ auth()->user()->name }}"
                 class="h-9 w-9 rounded-full object-cover ring-2 ring-primary-500/30" />
             <div>
-                <p class="font-display text-sm uppercase tracking-wide text-white">Deel een foto</p>
-                <p class="font-pixel text-[8px] uppercase tracking-[0.2em] text-forge-steel/50">Eén foto per keer, met je verhaal</p>
+                <p class="font-display text-sm text-white">Deel een foto</p>
+                <p class="font-sans font-semibold text-sm text-forge-steel/50">Eén foto per keer, met je verhaal</p>
             </div>
         </div>
 
@@ -23,33 +23,33 @@
 
                     @if ($photo && ! $errors->has('photo'))
                         <img src="{{ $photo->temporaryUrl() }}" alt="Voorbeeld" class="h-full w-full object-cover" />
-                        <span class="absolute bottom-2 right-2 font-pixel text-[8px] uppercase tracking-widest text-white/80 bg-forge-black/60 px-2 py-1">Wijzig</span>
+                        <span class="absolute bottom-2 right-2 font-sans font-semibold text-sm text-white/80 bg-forge-black/60 px-2 py-1">Wijzig</span>
                     @else
                         <div class="flex flex-col items-center gap-2 text-forge-steel/50" wire:loading.remove wire:target="photo">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                     d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
-                            <span class="font-pixel text-[9px] uppercase tracking-widest">Kies een foto</span>
+                            <span class="font-sans font-semibold text-sm">Kies een foto</span>
                         </div>
                     @endif
 
                     <div class="absolute inset-0 flex items-center justify-center bg-forge-black/60" wire:loading.flex wire:target="photo">
-                        <span class="font-pixel text-[9px] uppercase tracking-widest text-primary-300">Uploaden...</span>
+                        <span class="font-sans font-semibold text-sm text-primary-300">Uploaden...</span>
                     </div>
 
                     <div class="absolute inset-0 flex items-center justify-center bg-forge-black/60" x-show="processing" style="display: none;">
-                        <span class="font-pixel text-[9px] uppercase tracking-widest text-primary-300">Verwerken...</span>
+                        <span class="font-sans font-semibold text-sm text-primary-300">Verwerken...</span>
                     </div>
                 </label>
-                @error('photo') <p class="mt-2 font-pixel text-[8px] uppercase tracking-widest text-warning-400">{{ $message }}</p> @enderror
+                @error('photo') <p class="mt-2 font-sans font-semibold text-sm text-warning-400">{{ $message }}</p> @enderror
             </div>
 
             {{-- Story --}}
             <div class="flex flex-col">
                 <textarea wire:model="story" rows="5" maxlength="1000" placeholder="Vertel je verhaal bij deze foto..."
                     class="clip-corner w-full flex-1 resize-none border border-primary-500/15 bg-forge-graphite/40 p-3 text-sm text-forge-steel placeholder:text-forge-steel/40 focus:border-primary-500/40 focus:outline-none focus:ring-0"></textarea>
-                @error('story') <p class="mt-2 font-pixel text-[8px] uppercase tracking-widest text-warning-400">{{ $message }}</p> @enderror
+                @error('story') <p class="mt-2 font-sans font-semibold text-sm text-warning-400">{{ $message }}</p> @enderror
 
                 <div class="mt-4 flex justify-end">
                     <button type="submit" class="btn-wood clip-corner text-[10px] disabled:opacity-50"
@@ -69,19 +69,12 @@
         </div>
     @else
         <ol class="relative ml-2 space-y-8 border-l-2 border-primary-500/15 pl-6">
-            {{-- Scroll chase: the farmer flees down the rail while Arti gives
-                 chase; dots pulse as Arti passes. Decorative only, and its Alpine
-                 lives here (not on the <ol>) so a missing bundle can't break the
-                 posts or their edit buttons. --}}
-            @php $chaseEdition = \App\Models\Edition::current(); @endphp
+            {{-- Arti runs along the rail while you scroll; dots pulse as she
+                 passes. Decorative only, and its Alpine lives here (not on the
+                 <ol>) so a missing bundle can't break the posts. --}}
             <div x-data="timelineChase()" class="pointer-events-none absolute left-0 top-0 z-20" x-cloak aria-hidden="true">
-                <div class="absolute w-8 will-change-transform" :style="`top: ${farmerY}px; transform: translate(-50%, -50%);`">
-                    <img src="{{ $chaseEdition?->sceneryCharacter() ?? asset('images/farm/tile_0109.png') }}" alt="" class="pixel w-full"
-                        style="filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); animation: sprite-bob 0.3s steps(2, end) infinite;" />
-                </div>
-                <div class="absolute w-8 will-change-transform" :style="`top: ${artiY}px; transform: translate(-50%, -50%);`">
-                    <img src="{{ $chaseEdition?->sceneryMascot() ?? asset('images/farm/arti.png') }}" alt="" class="pixel w-full"
-                        style="filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); animation: sprite-bob 0.3s steps(2, end) infinite;" />
+                <div class="absolute w-12 will-change-transform" :style="`top: ${artiY}px; transform: translate(-50%, -50%);`">
+                    <x-arti class="w-full" />
                 </div>
             </div>
 
@@ -106,13 +99,13 @@
                             <img src="{{ $photo->user?->profile_photo_url }}" alt="{{ $photo->user?->name }}"
                                 class="h-9 w-9 shrink-0 rounded-full object-cover ring-2 {{ $photo->user_id === auth()->id() ? 'ring-primary-400' : 'ring-primary-500/20' }}" />
                             <div class="min-w-0 flex-1">
-                                <p class="truncate font-display text-sm uppercase tracking-wide text-white">
+                                <p class="truncate font-display text-sm text-white">
                                     {{ $photo->user?->name ?? 'Onbekend' }}
                                     @if ($photo->user_id === auth()->id())
-                                        <span class="ml-1 font-pixel text-[7px] uppercase tracking-widest text-primary-400">jij</span>
+                                        <span class="ml-1 font-sans font-semibold text-sm text-primary-400">jij</span>
                                     @endif
                                 </p>
-                                <time class="font-pixel text-[8px] uppercase tracking-[0.2em] text-forge-steel/50"
+                                <time class="font-sans font-semibold text-sm text-forge-steel/50"
                                     datetime="{{ $photo->created_at->toIso8601String() }}">
                                     {{ $photo->created_at->translatedFormat('D d M Y') }} &middot; {{ $photo->created_at->format('H:i') }}
                                 </time>
@@ -143,7 +136,7 @@
         @if ($hasMore)
             <div class="flex justify-center pt-2">
                 <button wire:click="loadMore" wire:loading.attr="disabled" wire:target="loadMore"
-                    class="clip-corner metal-edge px-6 py-3 font-display text-xs uppercase tracking-widest text-forge-steel transition hover:text-white disabled:opacity-50">
+                    class="clip-corner metal-edge px-6 py-3 font-display text-xsst text-forge-steel transition hover:text-white disabled:opacity-50">
                     <span wire:loading.remove wire:target="loadMore">Laad meer</span>
                     <span wire:loading wire:target="loadMore">Laden...</span>
                 </button>
@@ -173,8 +166,8 @@
             <div class="relative w-full overflow-hidden clip-corner">
                 <img :src="current.src" :alt="current.name" class="max-h-[92vh] w-full object-contain" />
                 <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-forge-black/95 via-forge-black/70 to-transparent p-6 pt-16">
-                    <p class="font-display text-lg uppercase tracking-wide text-white" x-text="current.name"></p>
-                    <p class="font-pixel text-[8px] uppercase tracking-[0.2em] text-forge-steel/60" x-html="current.date"></p>
+                    <p class="font-display text-lg text-white" x-text="current.name"></p>
+                    <p class="font-sans font-semibold text-sm text-forge-steel/60" x-html="current.date"></p>
                     <p class="mt-2 whitespace-pre-line text-sm leading-relaxed text-forge-steel/85" x-text="current.story"></p>
                 </div>
             </div>
@@ -187,7 +180,7 @@
             x-data x-on:keydown.escape.window="$wire.cancelEdit()">
             <div class="clip-corner metal-edge w-full max-w-lg bg-forge-graphite/95 p-6">
                 <div class="mb-4 flex items-center justify-between">
-                    <h3 class="font-display text-sm uppercase tracking-wide text-white">Bericht bewerken</h3>
+                    <h3 class="font-display text-sm text-white">Bericht bewerken</h3>
                     <button type="button" wire:click="cancelEdit" class="text-forge-steel/60 transition hover:text-white" title="Sluiten">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M6 18L18 6M6 6l12 12" />
@@ -207,21 +200,21 @@
                             <img src="{{ asset('storage/' . $editingPhoto->image) }}" alt="Huidige foto" class="h-full w-full object-cover" />
                         </template>
 
-                        <span class="absolute bottom-2 right-2 bg-forge-black/60 px-2 py-1 font-pixel text-[8px] uppercase tracking-widest text-white/80">Foto wijzigen</span>
+                        <span class="absolute bottom-2 right-2 bg-forge-black/60 px-2 py-1 font-sans font-semibold text-sm text-white/80">Foto wijzigen</span>
                         <div class="absolute inset-0 flex items-center justify-center bg-forge-black/60" x-show="processing" style="display:none;">
-                            <span class="font-pixel text-[9px] uppercase tracking-widest text-primary-300">Verwerken...</span>
+                            <span class="font-sans font-semibold text-sm text-primary-300">Verwerken...</span>
                         </div>
                     </label>
-                    @error('editPhoto') <p class="mt-2 font-pixel text-[8px] uppercase tracking-widest text-warning-400">{{ $message }}</p> @enderror
+                    @error('editPhoto') <p class="mt-2 font-sans font-semibold text-sm text-warning-400">{{ $message }}</p> @enderror
                 </div>
 
                 <textarea wire:model="editStory" rows="4" maxlength="1000"
                     class="clip-corner w-full resize-none border border-primary-500/20 bg-forge-graphite/40 p-3 text-sm text-forge-steel focus:border-primary-500/40 focus:outline-none focus:ring-0"></textarea>
-                @error('editStory') <p class="mt-1 font-pixel text-[8px] uppercase tracking-widest text-warning-400">{{ $message }}</p> @enderror
+                @error('editStory') <p class="mt-1 font-sans font-semibold text-sm text-warning-400">{{ $message }}</p> @enderror
 
                 <div class="mt-4 flex justify-end gap-2">
                     <button type="button" wire:click="cancelEdit"
-                        class="clip-corner metal-edge px-4 py-2 font-display text-[10px] uppercase tracking-widest text-forge-steel transition hover:text-white">
+                        class="clip-corner metal-edge px-4 py-2 font-display text-[10px]st text-forge-steel transition hover:text-white">
                         Annuleren
                     </button>
                     <button type="button" wire:click="saveEdit" wire:loading.attr="disabled" wire:target="saveEdit,editPhoto"

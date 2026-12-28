@@ -4,7 +4,6 @@
         $dates = $grouped->keys()->values();
         $firstDate = $dates->first() ?? 'tba';
         $currentEdition = \App\Models\Edition::current();
-        $dioramaExtras = collect($currentEdition?->scenerySprites() ?? [])->shuffle()->take(2)->values();
     @endphp
 
     <div class="relative">
@@ -19,19 +18,9 @@
                 </div>
             @endif
 
-            {{-- heading + a little pasture diorama --}}
-            <x-forge.heading :eyebrow="\App\Models\Edition::currentName()" class="!mb-4">Speelschema</x-forge.heading>
-
-            <div class="relative mb-10 h-14" aria-hidden="true">
-                <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary-500/50 to-transparent"></div>
-                {{-- soft shadows --}}
-                <div class="absolute bottom-0 left-2 h-1.5 w-9 -translate-x-1 rounded-[50%] bg-black/40 blur-[2px]"></div>
-                <div class="absolute bottom-0 left-24 h-1.5 w-12 rounded-[50%] bg-black/40 blur-[2px]"></div>
-                <div class="absolute bottom-0 right-8 h-1.5 w-7 rounded-[50%] bg-black/40 blur-[2px]"></div>
-                {{-- critters standing on the line --}}
-                <img src="{{ $currentEdition?->sceneryCharacter() ?? asset('images/farm/tile_0109.png') }}" alt="" class="pixel absolute bottom-1 left-0 w-11" style="animation: sprite-bob .6s steps(2,end) infinite;" />
-                <img src="{{ $dioramaExtras[0] ?? asset('images/farm/tile_0121.png') }}" alt="" class="pixel absolute bottom-1 left-20 w-14" style="animation: float 6s ease-in-out infinite;" />
-                <img src="{{ $dioramaExtras[1] ?? asset('images/farm/tile_0122.png') }}" alt="" class="pixel absolute bottom-1 right-6 w-8" style="animation: float 5s ease-in-out infinite;" />
+            <div class="mb-10 flex items-end justify-between gap-6">
+                <x-forge.heading :eyebrow="\App\Models\Edition::currentName()" class="!mb-0">Speelschema</x-forge.heading>
+                <x-arti class="w-20 shrink-0 md:w-28" />
             </div>
 
             @if ($schedules->isEmpty())
@@ -43,7 +32,7 @@
                         @foreach ($dates as $d)
                             <button type="button" @click="active = '{{ $d }}'"
                                 :class="active === '{{ $d }}' ? 'bg-primary-500 text-forge-black' : 'metal-edge text-forge-steel hover:text-white'"
-                                class="clip-corner px-4 py-2 font-pixel text-[9px] uppercase tracking-wider transition">
+                                class="clip-corner px-4 py-2 font-sans font-semibold text-sm transition">
                                 {{ $d === 'tba' ? 'Nog t.b.a.' : \Illuminate\Support\Carbon::parse($d)->translatedFormat('D d M') }}
                             </button>
                         @endforeach
@@ -54,9 +43,9 @@
                             @foreach ($daySchedules as $schedule)
                                 <x-forge.card>
                                     <div class="mb-4 flex items-center justify-between gap-3">
-                                        <h3 class="font-display text-xl font-bold uppercase tracking-wide text-white">{{ $schedule->name }}</h3>
+                                        <h3 class="font-display text-xl font-bold text-white">{{ $schedule->name }}</h3>
                                         @if ($date !== 'tba')
-                                            <span class="font-pixel text-[8px] uppercase tracking-widest text-forge-steel/50">{{ \Illuminate\Support\Carbon::parse($date)->translatedFormat('l d M Y') }}</span>
+                                            <span class="font-sans font-semibold text-sm text-forge-steel/50">{{ \Illuminate\Support\Carbon::parse($date)->translatedFormat('l d M Y') }}</span>
                                         @endif
                                     </div>
 
@@ -94,9 +83,9 @@
                                                         </div>
                                                         <div class="min-w-0 flex-1">
                                                             <div class="flex items-center gap-2">
-                                                                <span class="font-display text-sm uppercase tracking-wide text-white transition group-hover:text-primary-300">{{ $item->name }}</span>
+                                                                <span class="font-display text-sm text-white transition group-hover:text-primary-300">{{ $item->name }}</span>
                                                                 @if ($item->is_tournament)
-                                                                    <span class="font-pixel text-[7px] uppercase tracking-widest text-warning-400">Toernooi</span>
+                                                                    <span class="font-sans font-semibold text-sm text-warning-400">Toernooi</span>
                                                                 @endif
                                                             </div>
                                                             @if ($item->start)
@@ -106,7 +95,7 @@
                                                                 </p>
                                                             @endif
                                                         </div>
-                                                        <span class="font-pixel text-[10px] text-forge-steel/30 transition group-hover:text-primary-300" aria-hidden="true">&rarr;</span>
+                                                        <span class="font-sans font-semibold text-sm text-forge-steel/30 transition group-hover:text-primary-300" aria-hidden="true">&rarr;</span>
                                                     </a>
                                                 @else
                                                     <div class="flex items-center gap-4">
@@ -115,8 +104,8 @@
                                                         </div>
                                                         <div class="min-w-0 flex-1">
                                                             <div class="flex items-center gap-2">
-                                                                <span class="font-display text-sm uppercase tracking-wide text-forge-steel">{{ $item->name }}</span>
-                                                                <span class="font-pixel text-[7px] uppercase tracking-widest text-forge-steel/40">Vrij</span>
+                                                                <span class="font-display text-sm text-forge-steel">{{ $item->name }}</span>
+                                                                <span class="font-sans font-semibold text-sm text-forge-steel/40">Vrij</span>
                                                             </div>
                                                             @if ($item->start)
                                                                 <p class="mt-0.5 text-xs uppercase tracking-widest text-forge-steel/60">

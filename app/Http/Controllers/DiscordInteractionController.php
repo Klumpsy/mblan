@@ -84,7 +84,7 @@ class DiscordInteractionController extends Controller
 
         $going = count(array_filter($rsvps, fn ($r) => $r['status'] === 'yes'));
         $text = $status === 'yes'
-            ? "Genoteerd, je komt naar MBLAN26. Tot dan. ({$going} aanmeldingen)"
+            ? "Genoteerd, je komt naar ".\App\Models\Edition::currentName().". Tot dan. ({$going} aanmeldingen)"
             : 'Genoteerd, je komt niet. Jammer.';
 
         return $this->replyText($text, true);
@@ -223,7 +223,7 @@ class DiscordInteractionController extends Controller
         if (! $user) {
             return $this->reply([
                 'title' => 'Nog geen account gekoppeld',
-                'description' => 'Koppel eerst je Discord aan je MBLAN26-account op de site, dan tel ik je biertjes mee.',
+                'description' => 'Koppel eerst je Discord aan je MBLAN-account op de site, dan tel ik je biertjes mee.',
             ], true);
         }
 
@@ -254,7 +254,7 @@ class DiscordInteractionController extends Controller
         if (! $user) {
             return $this->reply([
                 'title' => 'Nog geen account gekoppeld',
-                'description' => 'Koppel eerst je Discord aan je MBLAN26-account op de site, dan tel ik je wijntjes mee.',
+                'description' => 'Koppel eerst je Discord aan je MBLAN-account op de site, dan tel ik je wijntjes mee.',
             ], true);
         }
 
@@ -325,7 +325,7 @@ class DiscordInteractionController extends Controller
 
         return [
             'title' => 'Bierteller',
-            'description' => "In totaal zijn er **{$total}** {$noun} gedronken door {$who}. Proost op MBLAN26.",
+            'description' => "In totaal zijn er **{$total}** {$noun} gedronken door {$who}. Proost op ".\App\Models\Edition::currentName().".",
         ];
     }
 
@@ -390,7 +390,7 @@ class DiscordInteractionController extends Controller
     private function reply(array $embed, bool $ephemeral = false): JsonResponse
     {
         $embed['color'] = self::GREEN;
-        $embed['footer'] = ['text' => 'MBLAN26'];
+        $embed['footer'] = ['text' => \App\Models\Edition::currentName()];
 
         $data = ['embeds' => [$embed]];
         if ($ephemeral) {

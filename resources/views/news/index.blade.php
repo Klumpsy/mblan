@@ -18,12 +18,12 @@
                                         class="h-full w-full object-cover transition group-hover:scale-105" loading="lazy" />
                                 @else
                                     <div class="flex h-full w-full items-center justify-center text-forge-steel/30">
-                                        <span class="font-pixel text-[9px] uppercase tracking-widest">{{ \App\Models\Edition::currentName() }}</span>
+                                        <span class="font-sans font-semibold text-sm">{{ \App\Models\Edition::currentName() }}</span>
                                     </div>
                                 @endif
                             </div>
                             <div class="p-5">
-                                <div class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-pixel text-[8px] uppercase tracking-widest text-forge-steel/50">
+                                <div class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans font-semibold text-sm text-forge-steel/50">
                                     @if ($item->published_at)
                                         <span>{{ $item->published_at->translatedFormat('d M Y') }}</span>
                                     @endif
@@ -31,11 +31,11 @@
                                         <span class="text-primary-400/70">&middot; {{ $item->author->name }}</span>
                                     @endif
                                 </div>
-                                <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white transition group-hover:text-primary-300">{{ $item->title }}</h3>
+                                <h3 class="font-display text-lg font-bold text-white transition group-hover:text-primary-300">{{ $item->title }}</h3>
                                 <p class="mt-2 line-clamp-3 text-sm text-forge-steel/70">
                                     {{ $item->preview_text ?: \Illuminate\Support\Str::limit(strip_tags($item->content), 140) }}
                                 </p>
-                                <span class="mt-4 inline-block font-pixel text-[8px] uppercase tracking-widest text-primary-300">Lees meer &rarr;</span>
+                                <span class="mt-4 inline-block font-sans font-semibold text-sm text-primary-300">Lees meer &rarr;</span>
                             </div>
                         </a>
                             <div class="border-t border-primary-500/10 px-5 py-3">

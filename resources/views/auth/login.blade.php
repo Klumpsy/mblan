@@ -19,7 +19,7 @@
 
         <div class="my-6 flex items-center gap-3">
             <div class="h-px flex-1 bg-primary-500/15"></div>
-            <span class="font-pixel text-[8px] uppercase tracking-widest text-forge-steel/50">of met e-mail</span>
+            <span class="font-sans font-semibold text-sm text-forge-steel/50">of met e-mail</span>
             <div class="h-px flex-1 bg-primary-500/15"></div>
         </div>
 

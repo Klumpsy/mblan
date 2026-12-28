@@ -39,7 +39,7 @@
             x-transition:leave-start="opacity-100"
             x-transition:leave-end="opacity-0"
             x-on:click="dismiss(toast.id)"
-            class="pointer-events-auto clip-corner metal-edge flex w-full max-w-sm cursor-pointer items-start gap-3 border-l-4 bg-forge-graphite/95 px-4 py-3 shadow-lg backdrop-blur"
+            class="pointer-events-auto clip-corner metal-edge flex w-full max-w-sm cursor-pointer items-start gap-3 bg-forge-graphite/95 px-4 py-3 shadow-lg backdrop-blur"
             :class="{
                 'border-primary-500': toast.type === 'success',
                 'border-warning-400': toast.type === 'warning' || toast.type === 'error',
@@ -47,7 +47,7 @@
             }"
         >
             <span
-                class="mt-0.5 font-pixel text-[9px] uppercase tracking-widest"
+                class="mt-0.5 font-sans font-semibold text-sm"
                 :class="{
                     'text-primary-300': toast.type === 'success',
                     'text-warning-400': toast.type === 'warning' || toast.type === 'error',

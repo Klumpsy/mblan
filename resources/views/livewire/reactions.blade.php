@@ -28,7 +28,7 @@
                         ? 'border-primary-500/60 bg-primary-500/15 text-white'
                         : 'border-primary-500/15 bg-forge-graphite/40 text-forge-steel/80 hover:border-primary-500/40 hover:text-white' }}">
                 <span class="leading-none">{{ $emoji }}</span>
-                <span class="font-pixel text-[9px] tabular-nums tracking-widest">{{ $counts[$slug] ?? 0 }}</span>
+                <span class="font-sans font-semibold text-sm tabular-nums">{{ $counts[$slug] ?? 0 }}</span>
             </button>
 
             @if ($who && $who['names'] !== [])

@@ -38,11 +38,11 @@
                     <div class="mb-3 flex items-center gap-3">
                         <x-forge.badge>{{ \App\Models\Edition::currentName() }}</x-forge.badge>
                         @if ($game->year_of_release)
-                            <span class="font-pixel text-[9px] uppercase tracking-[0.2em] text-forge-steel/50">{{ $game->year_of_release }}</span>
+                            <span class="font-sans font-semibold text-sm text-forge-steel/50">{{ $game->year_of_release }}</span>
                         @endif
                     </div>
 
-                    <h1 class="font-display text-3xl font-bold uppercase tracking-wide text-white md:text-5xl">{{ $game->name }}</h1>
+                    <h1 class="font-display text-3xl font-bold text-white md:text-5xl">{{ $game->name }}</h1>
 
                     @if ($game->short_description)
                         <div class="prose prose-invert mt-4 max-w-none prose-p:text-forge-steel/80 prose-a:text-primary-400 prose-strong:text-white prose-li:text-forge-steel/80">
@@ -65,7 +65,7 @@
             @if ($game->link_to_youtube)
                 <div class="mt-12">
                     <div class="mb-4">
-                        <span class="font-pixel text-[9px] uppercase tracking-[0.2em] text-primary-400 md:text-[10px]">Trailer</span>
+                        <span class="font-sans font-semibold text-sm text-primary-400 ">Trailer</span>
                     </div>
                     <div class="metal-edge p-2">
                         <x-video :link="$game->link_to_youtube" class="!rounded-none clip-corner" />
@@ -90,7 +90,7 @@
             @if ($game->installation_instructions)
                 <div class="mt-12">
                     <div class="mb-4">
-                        <span class="font-pixel text-[9px] uppercase tracking-[0.2em] text-primary-400 md:text-[10px]">Installatie</span>
+                        <span class="font-sans font-semibold text-sm text-primary-400 ">Installatie</span>
                     </div>
                     <x-forge.card>
                         <div class="prose prose-invert max-w-none prose-headings:font-display prose-headings:uppercase prose-headings:tracking-wide prose-a:text-primary-400 prose-strong:text-white prose-p:text-forge-steel/80 prose-li:text-forge-steel/80">
@@ -104,7 +104,7 @@
             @if ($game->tournaments->isNotEmpty())
                 <div class="mt-12">
                     <div class="mb-4">
-                        <span class="font-pixel text-[9px] uppercase tracking-[0.2em] text-primary-400 md:text-[10px]">Toernooien</span>
+                        <span class="font-sans font-semibold text-sm text-primary-400 ">Toernooien</span>
                     </div>
                     <x-forge.card>
                         <ul class="space-y-3">
@@ -112,11 +112,11 @@
                                 <li class="flex items-center gap-4 border-t border-primary-500/10 pt-3 first:border-t-0 first:pt-0">
                                     <div class="min-w-0 flex-1">
                                         <div class="flex items-center gap-2">
-                                            <span class="font-display text-sm uppercase tracking-wide text-white">{{ $tournament->name }}</span>
+                                            <span class="font-display text-sm text-white">{{ $tournament->name }}</span>
                                             @if ($tournament->is_active)
-                                                <span class="font-pixel text-[7px] uppercase tracking-widest text-warning-400">Actief</span>
+                                                <span class="font-sans font-semibold text-sm text-warning-400">Actief</span>
                                             @elseif ($tournament->concluded)
-                                                <span class="font-pixel text-[7px] uppercase tracking-widest text-forge-steel/40">Afgelopen</span>
+                                                <span class="font-sans font-semibold text-sm text-forge-steel/40">Afgelopen</span>
                                             @endif
                                         </div>
                                         @if ($tournament->schedule?->date)
@@ -126,7 +126,7 @@
                                             </p>
                                         @endif
                                     </div>
-                                    <a href="{{ route('tournaments') }}" class="font-pixel text-[8px] uppercase tracking-widest text-primary-300 transition hover:text-white">
+                                    <a href="{{ route('tournaments') }}" class="font-sans font-semibold text-sm text-primary-300 transition hover:text-white">
                                         Klassement &rarr;
                                     </a>
                                 </li>

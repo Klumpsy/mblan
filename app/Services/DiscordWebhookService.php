@@ -277,7 +277,7 @@ class DiscordWebhookService
             'title' => $this->stripHtml($title),
             'description' => $this->stripHtml($description),
             'color' => self::COLOR,
-            'footer' => ['text' => 'MBLAN26'],
+            'footer' => ['text' => \App\Models\Edition::currentName()],
             'timestamp' => now()->toISOString(),
         ];
 

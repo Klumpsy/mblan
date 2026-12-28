@@ -7,13 +7,14 @@
         <div class="flex justify-between h-16">
             <div class="flex">
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('schedule') }}">
+                    <a href="{{ route('home', ['binnen' => 1]) }}" aria-label="Terug naar de schuur">
                         <x-application-mark class="block h-9 w-auto" />
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
                 <div class="hidden lg:flex lg:space-x-8 lg:-my-px lg:ms-10">
+                    <x-nav-link href="{{ route('home', ['binnen' => 1]) }}" class="whitespace-nowrap">Schuur</x-nav-link>
                     <x-nav-link href="{{ route('schedule') }}" :active="request()->routeIs('schedule')" class="whitespace-nowrap">
                         {{ __('Schema') }}
                     </x-nav-link>
@@ -26,7 +27,7 @@
                         @mouseenter="lan = true" @mouseleave="lan = false"
                         @keydown.escape.window="lan = false" @click.outside="lan = false">
                         <button type="button" @click="lan = true"
-                            class="inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-1 pt-1 font-pixel text-[9px] uppercase tracking-wider leading-5 transition duration-150 ease-in-out focus:outline-none {{ $lanActive ? 'border-primary-400 text-white' : 'border-transparent text-forge-steel hover:border-primary-500/40 hover:text-primary-300' }}">
+                            class="inline-flex items-center gap-1.5 whitespace-nowrap border-b-2 px-1 pt-1 font-sans font-semibold text-sm leading-5 transition duration-150 ease-in-out focus:outline-none {{ $lanActive ? 'border-primary-400 text-white' : 'border-transparent text-forge-steel hover:border-primary-500/40 hover:text-primary-300' }}">
                             {{ __('Tijdens de LAN') }}
                             <svg class="h-3 w-3 transition-transform" :class="lan && 'rotate-180'" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
@@ -44,22 +45,22 @@
                             <div class="frame-wood grid grid-cols-2 gap-2 bg-forge-black/95 p-3 backdrop-blur">
                                 <a href="{{ route('news.index') }}" @click="lan = false"
                                     class="group clip-corner block px-4 py-3 transition hover:bg-primary-500/10 {{ request()->routeIs('news.*') ? 'bg-primary-500/10' : '' }}">
-                                    <span class="font-pixel text-[9px] uppercase tracking-wider {{ request()->routeIs('news.*') ? 'text-primary-300' : 'text-white' }} group-hover:text-primary-300">{{ __('Nieuws') }}</span>
+                                    <span class="font-sans font-semibold text-sm text-[9px] uppercase tracking-wider {{ request()->routeIs('news.*') ? 'text-primary-300' : 'text-white' }} group-hover:text-primary-300">{{ __('Nieuws') }}</span>
                                     <span class="mt-1 block text-xs text-forge-steel/70">Updates en aankondigingen</span>
                                 </a>
                                 <a href="{{ route('timeline') }}" @click="lan = false"
                                     class="group clip-corner block px-4 py-3 transition hover:bg-primary-500/10 {{ request()->routeIs('timeline') ? 'bg-primary-500/10' : '' }}">
-                                    <span class="font-pixel text-[9px] uppercase tracking-wider {{ request()->routeIs('timeline') ? 'text-primary-300' : 'text-white' }} group-hover:text-primary-300">{{ __('Tijdlijn') }}</span>
+                                    <span class="font-sans font-semibold text-sm text-[9px] uppercase tracking-wider {{ request()->routeIs('timeline') ? 'text-primary-300' : 'text-white' }} group-hover:text-primary-300">{{ __('Tijdlijn') }}</span>
                                     <span class="mt-1 block text-xs text-forge-steel/70">Foto's van de vloer</span>
                                 </a>
                                 <a href="{{ route('live') }}" @click="lan = false"
                                     class="group clip-corner block px-4 py-3 transition hover:bg-primary-500/10 {{ request()->routeIs('live') ? 'bg-primary-500/10' : '' }}">
-                                    <span class="font-pixel text-[9px] uppercase tracking-wider {{ request()->routeIs('live') ? 'text-primary-300' : 'text-white' }} group-hover:text-primary-300">{{ __('Live') }}</span>
+                                    <span class="font-sans font-semibold text-sm text-[9px] uppercase tracking-wider {{ request()->routeIs('live') ? 'text-primary-300' : 'text-white' }} group-hover:text-primary-300">{{ __('Live') }}</span>
                                     <span class="mt-1 block text-xs text-forge-steel/70">Stream en chat</span>
                                 </a>
                                 <a href="{{ route('pizza') }}" @click="lan = false"
                                     class="group clip-corner block px-4 py-3 transition hover:bg-primary-500/10 {{ request()->routeIs('pizza') ? 'bg-primary-500/10' : '' }}">
-                                    <span class="font-pixel text-[9px] uppercase tracking-wider {{ request()->routeIs('pizza') ? 'text-primary-300' : 'text-white' }} group-hover:text-primary-300">{{ __('Eten') }}</span>
+                                    <span class="font-sans font-semibold text-sm text-[9px] uppercase tracking-wider {{ request()->routeIs('pizza') ? 'text-primary-300' : 'text-white' }} group-hover:text-primary-300">{{ __('Eten') }}</span>
                                     <span class="mt-1 block text-xs text-forge-steel/70">Pizza en bestellingen</span>
                                 </a>
                             </div>
@@ -75,7 +76,7 @@
             <!-- Right side - Desktop -->
             <div class="hidden lg:flex lg:items-center lg:space-x-4">
                 <a href="{{ config('app.discord_server') }}" target="_blank" rel="noopener noreferrer"
-                    class="font-display text-xs uppercase tracking-widest text-forge-steel transition hover:text-primary-300">
+                    class="font-display text-xsst text-forge-steel transition hover:text-primary-300">
                     Discord
                 </a>
 
@@ -92,14 +93,14 @@
                                 </button>
                             @else
                                 <button type="button"
-                                    class="inline-flex items-center px-3 py-2 border border-primary-500/20 clip-corner text-sm leading-4 font-display uppercase tracking-wider text-forge-steel bg-forge-graphite hover:text-primary-300 hover:border-primary-500/40 focus:outline-none transition ease-in-out duration-150">
+                                    class="inline-flex items-center px-3 py-2 border border-primary-500/20 clip-corner text-sm leading-4 font-displayr text-forge-steel bg-forge-graphite hover:text-primary-300 hover:border-primary-500/40 focus:outline-none transition ease-in-out duration-150">
                                     <span class="truncate max-w-[120px]">{{ Auth::user()->name }}</span>
                                 </button>
                             @endif
                         </x-slot>
 
                         <x-slot name="content">
-                            <div class="block px-4 py-2 font-display text-xs uppercase tracking-widest text-primary-400/70">
+                            <div class="block px-4 py-2 font-display text-xsst text-primary-400/70">
                                 {{ __('Manage Account') }}
                             </div>
 
@@ -167,7 +168,7 @@
             </x-responsive-nav-link>
 
             {{-- Pages that only matter during the LAN itself. --}}
-            <p class="px-3 pt-4 pb-1 font-pixel text-[8px] uppercase tracking-[0.2em] text-primary-400/70">{{ __('Tijdens de LAN') }}</p>
+            <p class="px-3 pt-4 pb-1 font-sans font-semibold text-sm text-primary-400/70">{{ __('Tijdens de LAN') }}</p>
             <x-responsive-nav-link href="{{ route('news.index') }}" :active="request()->routeIs('news.*')">
                 {{ __('Nieuws') }}
             </x-responsive-nav-link>
@@ -193,7 +194,7 @@
                 @endif
 
                 <div class="min-w-0 flex-1">
-                    <div class="font-display text-base uppercase tracking-wide text-white truncate">
+                    <div class="font-display text-base text-white truncate">
                         {{ Auth::user()->name }}</div>
                     <div class="text-sm text-forge-steel/60 truncate">{{ Auth::user()->email }}</div>
                 </div>
@@ -224,16 +225,10 @@
         </div>
         </div>
 
-        {{-- flourish: de mascotte draaft naar het landmark als het menu opent --}}
-        @php($menuEdition = \App\Models\Edition::current())
+        {{-- Arti trots along the bottom when the menu opens --}}
         <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 overflow-hidden" aria-hidden="true">
             <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-primary-900/45 via-primary-900/15 to-transparent"></div>
-            <div class="absolute bottom-1 right-4 w-14 opacity-80">
-                <img class="pixel block w-full" src="{{ $menuEdition?->sceneryLandmark() ?? asset('images/farm/barn.png') }}" alt="">
-            </div>
-            <div class="menu-arti">
-                <img class="pixel" src="{{ $menuEdition?->sceneryMascot() ?? asset('images/farm/arti.png') }}" alt="">
-            </div>
+            <div class="menu-arti"><x-arti /></div>
         </div>
     </div>
 </div>

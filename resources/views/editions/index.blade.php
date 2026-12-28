@@ -22,10 +22,10 @@
                                 <x-forge.badge class="!text-forge-steel/50">Archief</x-forge.badge>
                             @endif
                         </div>
-                        <h3 class="mt-4 font-display text-2xl font-bold uppercase tracking-wide text-white transition group-hover:text-primary-300">
+                        <h3 class="mt-4 font-display text-2xl font-bold text-white transition group-hover:text-primary-300">
                             {{ $edition->name }}
                         </h3>
-                        <p class="mt-1 font-pixel text-[9px] uppercase tracking-[0.2em] text-forge-steel/50">{{ $edition->year }}</p>
+                        <p class="mt-1 font-sans font-semibold text-sm text-forge-steel/50">{{ $edition->year }}</p>
                         @if ($edition->tagline)
                             <p class="mt-3 text-sm text-forge-steel/70">{{ $edition->tagline }}</p>
                         @endif

@@ -9,7 +9,7 @@
     <title>{{ ($edition?->name ?? 'MBLAN') }}</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=chakra-petch:400,500,600,700|montserrat:400,500,600,700|press-start-2p:400&display=swap" rel="stylesheet" />
+    <link href="https://fonts.bunny.net/css?family=big-shoulders-display:800,900|chakra-petch:400,500,600,700|figtree:400,500,600,700,900|michroma:400|racing-sans-one:400|press-start-2p:400&display=swap" rel="stylesheet" />
 
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -22,7 +22,7 @@
     $bossRegistry = json_decode(file_get_contents(resource_path('js/space-classic/bosses.json')), true);
 @endphp
 
-<body class="font-sans antialiased bg-forge-black text-forge-steel overflow-hidden overscroll-none">
+<body class="retro font-sans antialiased bg-forge-black text-forge-steel overflow-hidden overscroll-none">
     <main
         x-data="spaceClassic({
             sprites: {

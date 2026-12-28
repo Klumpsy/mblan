@@ -39,7 +39,7 @@
                         <div class="clip-corner flex items-center gap-2.5 bg-forge-graphite/70 py-2 pl-2.5 pr-4">
                             <img src="{{ $participant->profile_photo_url }}" alt="{{ $participant->name }}"
                                 class="h-8 w-8 rounded-full border border-primary-500/30 object-cover" />
-                            <span class="font-pixel text-[9px] uppercase tracking-wider text-forge-steel">{{ $participant->name }}</span>
+                            <span class="font-sans font-semibold text-sm text-forge-steel">{{ $participant->name }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -72,9 +72,9 @@
                         @endphp
                         <x-forge.card>
                             <div class="flex items-baseline justify-between gap-2">
-                                <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white">{{ $day->name }}</h3>
+                                <h3 class="font-display text-lg font-bold text-white">{{ $day->name }}</h3>
                                 @if ($day->date)
-                                    <span class="font-pixel text-[8px] uppercase tracking-widest text-forge-steel/50">{{ \Illuminate\Support\Carbon::parse($day->date)->translatedFormat('d M Y') }}</span>
+                                    <span class="font-sans font-semibold text-sm text-forge-steel/50">{{ \Illuminate\Support\Carbon::parse($day->date)->translatedFormat('d M Y') }}</span>
                                 @endif
                             </div>
 
@@ -84,7 +84,7 @@
                                 <ul class="mt-4 space-y-2">
                                     @foreach ($dayItems as $item)
                                         <li class="flex items-baseline gap-3 text-sm">
-                                            <span class="w-24 shrink-0 font-pixel text-[8px] uppercase tracking-widest text-forge-steel/50">
+                                            <span class="w-24 shrink-0 font-sans font-semibold text-sm text-forge-steel/50">
                                                 @if ($item['start'])
                                                     {{ \Illuminate\Support\Carbon::parse($item['start'])->format('H:i') }}@if ($item['end'])&ndash;{{ \Illuminate\Support\Carbon::parse($item['end'])->format('H:i') }}@endif
                                                 @endif
@@ -92,7 +92,7 @@
                                             <span class="{{ $item['is_block'] ? 'text-forge-steel/70' : 'text-forge-steel' }}">
                                                 {{ $item['title'] }}
                                                 @if ($item['is_tournament'])
-                                                    <span class="ml-1 font-pixel text-[8px] uppercase tracking-widest text-primary-300">Toernooi</span>
+                                                    <span class="ml-1 font-sans font-semibold text-sm text-primary-300">Toernooi</span>
                                                 @endif
                                             </span>
                                         </li>
@@ -111,9 +111,9 @@
                     @foreach ($tournaments as $tournament)
                         @php($rows = $tournament->getLeaderboard())
                         <x-forge.card>
-                            <h3 class="font-display text-lg font-bold uppercase tracking-wide text-white">{{ $tournament->name }}</h3>
+                            <h3 class="font-display text-lg font-bold text-white">{{ $tournament->name }}</h3>
                             @if ($tournament->game)
-                                <p class="mt-1 font-pixel text-[8px] uppercase tracking-widest text-forge-steel/50">{{ $tournament->game->name }}</p>
+                                <p class="mt-1 font-sans font-semibold text-sm text-forge-steel/50">{{ $tournament->game->name }}</p>
                             @endif
 
                             @if ($rows->isEmpty())
@@ -135,7 +135,7 @@
                                 </ol>
                                 @if ($rows->count() > 3)
                                     <details class="mt-3">
-                                        <summary class="cursor-pointer font-pixel text-[8px] uppercase tracking-widest text-primary-300">Volledige uitslag</summary>
+                                        <summary class="cursor-pointer font-sans font-semibold text-sm text-primary-300">Volledige uitslag</summary>
                                         <ol class="mt-2 space-y-1">
                                             @foreach ($rows->slice(3) as $row)
                                                 <li class="flex items-center justify-between text-sm text-forge-steel/70">
@@ -166,7 +166,7 @@
                                     <span class="mr-2 inline-block w-5 text-right font-display font-bold {{ $loop->first ? 'text-primary-300' : 'text-forge-steel/50' }}">{{ $loop->iteration }}</span>
                                     {{ $result->user->name }}
                                 </span>
-                                <span class="font-pixel text-[9px] uppercase tracking-widest text-forge-steel/70">
+                                <span class="font-sans font-semibold text-sm text-forge-steel/70">
                                     @if ($edition->game !== 'maze' && $result->score !== null)
                                         {{ $result->score }} punten
                                     @else
@@ -193,7 +193,7 @@
                                     class="aspect-square w-full object-cover" loading="lazy" />
                                 <figcaption class="p-4">
                                     <p class="line-clamp-3 text-sm text-forge-steel/80">{{ $photo->story }}</p>
-                                    <p class="mt-2 font-pixel text-[8px] uppercase tracking-widest text-primary-400/70">{{ $photo->user?->name }}</p>
+                                    <p class="mt-2 font-sans font-semibold text-sm text-primary-400/70">{{ $photo->user?->name }}</p>
                                 </figcaption>
                             </figure>
                         @endforeach
@@ -210,9 +210,9 @@
                             <a href="{{ route('news.show', $item) }}"
                                 class="group frame-wood w-72 flex-none snap-start p-5 transition hover:-translate-y-0.5">
                                 @if ($item->published_at)
-                                    <p class="font-pixel text-[8px] uppercase tracking-widest text-forge-steel/50">{{ $item->published_at->translatedFormat('d M Y') }}</p>
+                                    <p class="font-sans font-semibold text-sm text-forge-steel/50">{{ $item->published_at->translatedFormat('d M Y') }}</p>
                                 @endif
-                                <h3 class="mt-2 font-display text-base font-bold uppercase tracking-wide text-white transition group-hover:text-primary-300">{{ $item->title }}</h3>
+                                <h3 class="mt-2 font-display text-base font-bold text-white transition group-hover:text-primary-300">{{ $item->title }}</h3>
                                 <p class="mt-2 line-clamp-3 text-sm text-forge-steel/70">
                                     {{ $item->preview_text ?: \Illuminate\Support\Str::limit(strip_tags($item->content), 120) }}
                                 </p>

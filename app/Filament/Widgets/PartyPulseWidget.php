@@ -18,7 +18,7 @@ class PartyPulseWidget extends StatsOverviewWidget
 {
     protected static ?int $sort = 1;
 
-    protected ?string $heading = 'MBLAN26 in cijfers';
+    protected ?string $heading = 'Deze editie in cijfers';
 
     protected function getStats(): array
     {

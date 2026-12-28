@@ -1,8 +1,8 @@
 <div class="mx-auto max-w-2xl">
     <x-forge.card>
         <div class="mb-6">
-            <p class="font-pixel text-[9px] uppercase tracking-[0.2em] text-primary-400">{{ \App\Models\Edition::currentName() }}</p>
-            <h3 class="mt-1 font-display text-2xl font-bold uppercase tracking-wide text-white">Pizza bestellen</h3>
+            <p class="font-sans font-semibold text-sm text-primary-400">{{ \App\Models\Edition::currentName() }}</p>
+            <h3 class="mt-1 font-display text-2xl font-bold text-white">Pizza bestellen</h3>
             <p class="mt-1 text-xs uppercase tracking-widest text-forge-steel/60">Van De Pyramiden. Geen pizza-mens? Kies iets anders van het menu.</p>
         </div>
 
@@ -45,7 +45,7 @@
                         {{ $myOrder ? 'Bestelling bijwerken' : 'Bestelling plaatsen' }}
                     </button>
                     @if ($myOrder)
-                        <span class="font-pixel text-[8px] uppercase tracking-widest text-primary-300">
+                        <span class="font-sans font-semibold text-sm text-primary-300">
                             Huidige keuze: {{ $myOrder->pizza }}
                         </span>
                     @endif
@@ -57,8 +57,8 @@
     @if ($round && $orders->isNotEmpty())
         <div class="mt-6">
             <x-forge.card>
-                <h4 class="font-display text-lg font-bold uppercase tracking-wide text-white">Bestellingen</h4>
-                <p class="mt-1 mb-4 font-pixel text-[8px] uppercase tracking-widest text-forge-steel/60">
+                <h4 class="font-display text-lg font-bold text-white">Bestellingen</h4>
+                <p class="mt-1 mb-4 font-sans font-semibold text-sm text-forge-steel/60">
                     {{ $orders->count() }} {{ $orders->count() === 1 ? 'bestelling' : 'bestellingen' }} in deze ronde
                 </p>
 
@@ -67,7 +67,7 @@
                         <li class="flex items-start gap-3 py-2.5 {{ $order->user_id === auth()->id() ? 'text-white' : 'text-forge-steel/80' }}">
                             <img class="mt-0.5 h-6 w-6 shrink-0 rounded-full object-cover" src="{{ $order->user->profile_photo_url }}" alt="">
                             <div class="min-w-0">
-                                <span class="font-display text-sm uppercase tracking-wider">{{ $order->user->name }}</span>
+                                <span class="font-display text-smr">{{ $order->user->name }}</span>
                                 <span class="text-sm"> — {{ $order->pizza }}</span>
                                 @if ($order->notes)
                                     <div class="text-xs text-forge-steel/60">{{ $order->notes }}</div>

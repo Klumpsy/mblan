@@ -26,7 +26,7 @@ class DiscordPostRsvp extends Command
         }
 
         $message = $this->argument('message')
-            ?: 'Kom je naar MBLAN26? Laat het weten.';
+            ?: 'Kom je naar '.\App\Models\Edition::currentName().'? Laat het weten.';
 
         // One action row with two buttons. Styles: 3 = success (green), 4 = danger (red).
         $components = [[

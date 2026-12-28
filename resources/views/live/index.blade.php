@@ -15,7 +15,7 @@
         <div class="relative mx-auto max-w-6xl px-6 py-12">
             <x-forge.heading :eyebrow="\App\Models\Edition::currentName()">Live</x-forge.heading>
 
-            <p class="mb-8 max-w-2xl font-pixel text-[9px] uppercase leading-relaxed tracking-[0.15em] text-forge-steel/60">
+            <p class="mb-8 max-w-2xl font-sans font-semibold text-sm leading-relaxed text-forge-steel/60">
                 De stream van de LAN party. Draait er niks? Dan zijn we nog niet live, of buiten de speeltijden.
             </p>
 

@@ -51,18 +51,18 @@ class FortifyServiceProvider extends ServiceProvider
 
     /**
      * The verification ("welcome") and password reset mails, in Dutch and in the
-     * MBLAN26 tone: plain, no icons, no decorative dashes.
+     * MBLAN tone: plain, no icons, no decorative dashes.
      */
     protected function configureDutchMails(): void
     {
         VerifyEmail::toMailUsing(function ($notifiable, string $url): MailMessage {
             return (new MailMessage)
-                ->subject('Bevestig je e-mailadres voor MBLAN26')
-                ->greeting('Welkom bij MBLAN26')
+                ->subject('Bevestig je e-mailadres voor '.\App\Models\Edition::currentName())
+                ->greeting('Welkom bij '.\App\Models\Edition::currentName())
                 ->line('Leuk dat je erbij bent. Bevestig je e-mailadres met de knop hieronder, dan kun je het speelschema en de toernooien in.')
                 ->action('E-mailadres bevestigen', $url)
                 ->line('Heb je geen account aangemaakt? Dan hoef je niets te doen.')
-                ->salutation("Tot bij de schuur,\nTeam MBLAN26");
+                ->salutation("Tot bij de schuur,\nTeam ".\App\Models\Edition::currentName());
         });
 
         ResetPassword::toMailUsing(function ($notifiable, string $token): MailMessage {
@@ -74,13 +74,13 @@ class FortifyServiceProvider extends ServiceProvider
             $minutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 
             return (new MailMessage)
-                ->subject('Wachtwoord opnieuw instellen voor MBLAN26')
+                ->subject('Wachtwoord opnieuw instellen voor '.\App\Models\Edition::currentName())
                 ->greeting('Wachtwoord opnieuw instellen')
                 ->line('Je ontvangt deze mail omdat er een verzoek is gedaan om je wachtwoord opnieuw in te stellen.')
                 ->action('Wachtwoord opnieuw instellen', $url)
                 ->line("Deze link verloopt over {$minutes} minuten.")
                 ->line('Heb je hier niet om gevraagd? Dan hoef je niets te doen.')
-                ->salutation("Tot bij de schuur,\nTeam MBLAN26");
+                ->salutation("Tot bij de schuur,\nTeam ".\App\Models\Edition::currentName());
         });
     }
 }

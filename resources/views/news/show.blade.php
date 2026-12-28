@@ -9,7 +9,7 @@
                 </x-forge.btn>
             </div>
 
-            <div class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-pixel text-[9px] uppercase tracking-[0.2em] text-forge-steel/50">
+            <div class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans font-semibold text-sm text-forge-steel/50">
                 @if ($news->published_at)
                     <span>{{ $news->published_at->translatedFormat('l d F Y') }}</span>
                 @endif
@@ -18,7 +18,7 @@
                 @endif
             </div>
 
-            <h1 class="font-display text-3xl font-bold uppercase tracking-wide text-white md:text-5xl">{{ $news->title }}</h1>
+            <h1 class="font-display text-3xl font-bold text-white md:text-5xl">{{ $news->title }}</h1>
 
             @if ($news->image)
                 <div class="mt-8 overflow-hidden clip-corner metal-edge">

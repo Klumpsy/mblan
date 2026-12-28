@@ -2,7 +2,7 @@
 
 <div class="clip-corner metal-edge p-6"
     @if ($id) id="{{ $id }}" @endif>
-    <h3 class="flex justify-between font-display text-2xl font-bold uppercase tracking-wide text-white mb-4 border-b border-primary-500/15 pb-3 cursor-pointer transition-colors duration-200 hover:text-primary-300"
+    <h3 class="flex justify-between font-display text-2xl font-bold text-white mb-4 border-b border-primary-500/15 pb-3 cursor-pointer transition-colors duration-200 hover:text-primary-300"
         @click="openSection = openSection === {{ $index }} ? null : {{ $index }}">
         <span>{{ $title }}</span>
         <span class="text-primary-400" x-text="openSection === {{ $index }} ? '-' : '+'"></span>

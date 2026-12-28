@@ -2,8 +2,8 @@
     <x-forge.card>
         <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div>
-                <p class="font-pixel text-[9px] uppercase tracking-[0.2em] text-primary-400">{{ \App\Models\Edition::currentName() }}</p>
-                <h3 class="mt-1 font-display text-2xl font-bold uppercase tracking-wide text-white">Achievements</h3>
+                <p class="font-sans font-semibold text-sm text-primary-400">{{ \App\Models\Edition::currentName() }}</p>
+                <h3 class="mt-1 font-display text-2xl font-bold text-white">Achievements</h3>
                 <p class="mt-1 text-xs uppercase tracking-widest text-forge-steel/60">
                     Verdien ze door dingen te doen op de site en in Discord
                 </p>
@@ -23,18 +23,15 @@
                         'opacity-60' => ! $card['unlocked'],
                     ])>
                         <div class="relative shrink-0">
-                            <img src="{{ asset($a->icon_path ?: 'images/farm/tile_0000.png') }}" alt="" @class([
-                                'pixel h-12 w-12',
-                                'grayscale' => ! $card['unlocked'],
-                            ]) style="{{ $card['unlocked'] ? 'filter: drop-shadow(0 0 8px '.($a->color ?: '#65e59a').'88);' : '' }}" />
+                            <x-cup class="h-11 w-11" style="color: {{ $card['unlocked'] ? ($a->color ?: '#65e59a') : '#7c82a6' }}" />
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2">
-                                <h4 class="truncate font-display text-sm font-bold uppercase tracking-wide {{ $card['unlocked'] ? 'text-white' : 'text-forge-steel/70' }}">
+                                <h4 class="truncate font-display text-sm font-bold {{ $card['unlocked'] ? 'text-white' : 'text-forge-steel/70' }}">
                                     {{ $a->name }}
                                 </h4>
                                 @if ($card['unlocked'])
-                                    <span class="shrink-0 font-pixel text-[7px] uppercase tracking-widest" style="color: {{ $a->color ?: '#65e59a' }};">behaald</span>
+                                    <span class="shrink-0 font-sans font-semibold text-sm" style="color: {{ $a->color ?: '#65e59a' }};">behaald</span>
                                 @endif
                             </div>
                             @if ($a->description)
@@ -43,18 +40,18 @@
 
                             @if ($card['unlocked'])
                                 @if ($card['achieved_at'])
-                                    <p class="mt-2 font-pixel text-[7px] uppercase tracking-widest text-forge-steel/40">
+                                    <p class="mt-2 font-sans font-semibold text-sm text-forge-steel/40">
                                         {{ \Illuminate\Support\Carbon::parse($card['achieved_at'])->translatedFormat('d M Y') }}
                                     </p>
                                 @endif
                             @elseif ($a->type === 'manual')
-                                <p class="mt-2 font-pixel text-[7px] uppercase tracking-widest text-forge-steel/40">Toegekend door een beheerder</p>
+                                <p class="mt-2 font-sans font-semibold text-sm text-forge-steel/40">Toegekend door een beheerder</p>
                             @else
                                 <div class="mt-2">
                                     <div class="h-1.5 w-full overflow-hidden rounded-full bg-forge-black/60">
                                         <div class="h-full rounded-full bg-primary-500/70" style="width: {{ $card['pct'] }}%;"></div>
                                     </div>
-                                    <p class="mt-1 font-pixel text-[7px] uppercase tracking-widest text-forge-steel/50">
+                                    <p class="mt-1 font-sans font-semibold text-sm text-forge-steel/50">
                                         {{ $card['progress'] }} / {{ $card['threshold'] }}
                                     </p>
                                 </div>
