@@ -180,7 +180,7 @@
     will-change: left, top;
 }
 .player img { display: block; width: 100%; height: auto; }
-.player.is-moving img { animation: sprite-bob 0.32s steps(2, end) infinite; }
+.player.is-moving img { animation: sprite-bob 0.42s ease-in-out infinite; }
 @keyframes sprite-bob {
     0%, 100% { translate: 0 0; }
     50%      { translate: 0 -9%; }
@@ -493,7 +493,7 @@
     width: 3.25rem;
     animation: menu-trot 6.5s linear infinite;
 }
-.menu-arti img { display: block; width: 100%; animation: sprite-bob 0.28s steps(2, end) infinite; }
+.menu-arti img { display: block; width: 100%; animation: sprite-bob 0.42s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
     .menu-arti { left: 8%; animation: none; }
     .menu-arti img { animation: none; }
@@ -524,18 +524,11 @@
 }
 
 /* The maze and the space game keep the look they were played in. */
-.retro .btn-wood {
-    font-family: "Press Start 2P", monospace; font-weight: 400; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1;
-    color: #2a1c0e; clip-path: none;
-    background: linear-gradient(180deg, #d3a869, #a97e46);
-    border: 2px solid #5a3d22;
-    box-shadow: inset 0 2px 0 #ecc98d, inset 0 -2px 0 #7c5a30, 0 3px 0 #40290f;
-    padding: 0.75rem 1.25rem;
-}
-.retro .frame-wood {
-    background: linear-gradient(180deg, #132019, #0b120e);
-    border: 3px solid #6e4d2b;
-    box-shadow: 0 0 0 3px #3b2a18, 0 0 26px rgb(var(--c-primary-500) / 0.32), inset 0 0 0 2px rgb(var(--c-primary-500) / 0.22);
+/* Score chips on top of both games. */
+.hud {
+    padding: 0.35rem 0.7rem; line-height: 1.2; font-variant-numeric: tabular-nums;
+    background: rgb(17 20 42 / 0.82);
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
 
 .caught-flash {

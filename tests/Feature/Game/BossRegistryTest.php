@@ -29,7 +29,7 @@ it('has nineteen bosses: every deelnemer plus Darth Arti', function () {
 
 it('ships a sprite for every boss', function () {
     foreach (bossRegistry() as $boss) {
-        expect(is_file(public_path("images/game/bosses/{$boss['key']}.png")))
+        expect(is_file(public_path("images/game/hd/boss_{$boss['key']}.webp")))
             ->toBeTrue("missing boss sprite: {$boss['key']}");
     }
 });

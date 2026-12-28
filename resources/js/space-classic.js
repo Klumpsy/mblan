@@ -8,6 +8,7 @@
  * Game over zet de mblan_score cookie; ingelogde spelers syncen direct.
  */
 import { entryAmplitude, formationSlots, isBossWave, pickBoss } from './space-classic/registry';
+import { glow, paintSky, sprite } from './space-classic/paint';
 
 export default (config = {}) => ({
     W: 320,
@@ -59,14 +60,27 @@ export default (config = {}) => ({
         this.eraseCookie('mblan_done');
 
         const canvas = this.$refs.canvas;
-        canvas.width = this.W;
-        canvas.height = this.H;
         this._ctx = canvas.getContext('2d');
-        this._ctx.imageSmoothingEnabled = false;
+        // The game thinks in 320x480; the canvas is as sharp as the screen.
+        const fit = () => {
+            const scale = Math.min(5, (canvas.clientWidth / this.W) * (window.devicePixelRatio || 1)) || 2;
+            canvas.width = Math.round(this.W * scale);
+            canvas.height = Math.round(this.H * scale);
+            this._ctx.setTransform(canvas.width / this.W, 0, 0, canvas.height / this.H, 0, 0);
+            this._ctx.imageSmoothingQuality = 'high';
+            this._sky = paintSky(canvas.width, canvas.height);
+        };
+        fit();
+        new ResizeObserver(fit).observe(canvas);
+        const css = getComputedStyle(document.documentElement);
+        this._shot = 'rgb(' + css.getPropertyValue('--c-primary-400').trim().split(' ').join(',') + ')';
+        this._font = css.getPropertyValue('--font-display').trim() || 'sans-serif';
 
         for (const [key, url] of Object.entries(config.sprites || {})) {
             const img = new Image();
             img.src = url;
+            // unpack now, or the first boss costs a visible hiccup
+            img.decode?.().catch(() => {});
             this._sprites[key] = img;
         }
 
@@ -613,90 +627,100 @@ export default (config = {}) => ({
     draw() {
         const ctx = this._ctx;
         if (!ctx) return;
+        const now = this._last / 1000;
 
-        ctx.fillStyle = '#05080c';
-        ctx.fillRect(0, 0, this.W, this.H);
+        ctx.drawImage(this._sky, 0, 0, this.W, this.H);
 
+        ctx.fillStyle = '#e6ecff';
         for (const s of this._stars) {
-            ctx.globalAlpha = 0.35 + (s.s / 2) * 0.5;
-            ctx.fillStyle = '#e6ecf0';
-            ctx.fillRect(s.x, s.y, s.s, s.s);
+            ctx.globalAlpha = 0.25 + (s.s / 2) * 0.5;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.s * 0.45, 0, Math.PI * 2);
+            ctx.fill();
         }
         ctx.globalAlpha = 1;
 
-        if (this._ufo && this._sprites.ufo?.complete) {
-            ctx.drawImage(this._sprites.ufo, this._ufo.x - 10, this._ufo.y - 6, 20, 12);
-        }
+        if (this._ufo) sprite(ctx, this._sprites.ufo, this._ufo.x, this._ufo.y, 20, 12, Math.sin(now * 5) * 0.12);
 
         for (const e of this._enemies) {
             const frame = Math.floor((e.anim || 0) * 3) % 2 + 1;
-            const img = this._sprites['invader_' + e.type + frame];
-            if (img?.complete) {
-                ctx.drawImage(img, e.x - e.w / 2, e.y - e.h / 2, e.w, e.h);
-            }
+            const lean = e.mode === 'dive' ? Math.cos(e.t * 3.2) * -0.35 : Math.sin(now * 3 + e.slotX) * 0.07;
+            sprite(ctx, this._sprites['invader_' + e.type + frame], e.x, e.y, e.w, e.h, lean);
         }
 
-        // boss + naam + hp
+        // boss + name + hp
         const boss = this._boss;
         if (boss) {
-            const img = this._sprites['boss_' + boss.def.key];
             if (boss.shielded) {
-                ctx.strokeStyle = 'rgba(110,220,190,0.8)';
+                glow(ctx, boss.x, boss.y, boss.w * 0.95, '#6edcbe', 0.55);
+                ctx.strokeStyle = 'rgba(150,255,225,0.9)';
+                ctx.lineWidth = 1.2;
                 ctx.beginPath();
                 ctx.arc(boss.x, boss.y, boss.w / 2 + 6, 0, Math.PI * 2);
                 ctx.stroke();
             }
-            if (img?.complete) {
-                ctx.globalAlpha = boss.flash > 0 ? 0.45 : 1;
-                ctx.drawImage(img, boss.x - boss.w / 2, boss.y - boss.h / 2, boss.w, boss.h);
-                ctx.globalAlpha = 1;
-            }
-            // naam onder de boss
-            ctx.font = '6px "Press Start 2P", monospace';
+            ctx.globalAlpha = boss.flash > 0 ? 0.55 : 1;
+            sprite(ctx, this._sprites['boss_' + boss.def.key], boss.x, boss.y, boss.w, boss.h, Math.sin(now * 2) * 0.05);
+            ctx.globalAlpha = 1;
+            if (boss.flash > 0) glow(ctx, boss.x, boss.y, boss.w * 0.8, '#ffffff', 0.6);
+
+            ctx.font = `600 7px ${this._font}`;
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#e6ecf0';
-            ctx.fillText(boss.def.name.toUpperCase(), boss.x, boss.y + boss.h / 2 + 10);
-            // hp-balk
-            const bw = 30;
-            ctx.fillStyle = 'rgba(230,236,240,0.25)';
-            ctx.fillRect(boss.x - bw / 2, boss.y - boss.h / 2 - 7, bw, 3);
-            ctx.fillStyle = '#e05a4a';
-            ctx.fillRect(boss.x - bw / 2, boss.y - boss.h / 2 - 7, bw * (boss.hp / boss.maxHp), 3);
+            ctx.fillStyle = '#ffffff';
+            const half = ctx.measureText(boss.def.name).width / 2 + 4;
+            ctx.fillText(boss.def.name, Math.max(half, Math.min(this.W - half, boss.x)), boss.y + boss.h / 2 + 11);
+
+            const bw = 34;
+            const bar = (w, color) => {
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.roundRect(boss.x - bw / 2, boss.y - boss.h / 2 - 7, w, 3, 1.5);
+                ctx.fill();
+            };
+            bar(bw, 'rgba(230,236,255,0.22)');
+            if (boss.hp > 0) bar(Math.max(3, bw * (boss.hp / boss.maxHp)), '#ff5f7a');
         }
 
-        // laser (telegraph dun, actief breed)
+        // laser: thin warning first, then the beam (same width as its hitbox)
         if (this._laser) {
             const l = this._laser;
-            if (l.t < l.telegraph) {
-                ctx.fillStyle = 'rgba(224,90,74,0.35)';
-                ctx.fillRect(l.x - 1, 0, 2, this.H);
-            } else {
-                ctx.fillStyle = 'rgba(224,90,74,0.85)';
-                ctx.fillRect(l.x - 5, 0, 10, this.H);
-            }
+            const live = l.t >= l.telegraph;
+            const w = live ? 10 : 2;
+            const g = ctx.createLinearGradient(l.x - w, 0, l.x + w, 0);
+            g.addColorStop(0, 'rgba(255,70,90,0)');
+            g.addColorStop(0.3, live ? 'rgba(255,70,90,0.85)' : 'rgba(255,70,90,0.35)');
+            g.addColorStop(0.5, live ? '#ffffff' : 'rgba(255,150,160,0.6)');
+            g.addColorStop(0.7, live ? 'rgba(255,70,90,0.85)' : 'rgba(255,70,90,0.35)');
+            g.addColorStop(1, 'rgba(255,70,90,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(l.x - w, 0, w * 2, this.H);
         }
 
-        // bullets
-        ctx.fillStyle = 'rgb(' + getComputedStyle(document.documentElement).getPropertyValue('--c-primary-400').trim().split(' ').join(',') + ')';
-        for (const b of this._bullets) ctx.fillRect(b.x - 1, b.y - 4, 2, 6);
+        for (const b of this._bullets) {
+            glow(ctx, b.x, b.y, 6, this._shot, 0.7);
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(b.x - 0.9, b.y - 4, 1.8, 7, 0.9);
+            ctx.fill();
+        }
         for (const b of this._enemyBullets) {
-            const s = b.size || 2;
-            ctx.fillStyle = b.life !== undefined ? 'rgba(126,217,87,0.8)' : '#e05a4a';
-            ctx.fillRect(b.x - s / 2, b.y, s, s + 2);
+            const r = (b.size || 2) / 2 + 0.7;
+            const color = b.life !== undefined ? '#7ed957' : '#ff5a4a';
+            glow(ctx, b.x, b.y + 1, r * 3.4, color, 0.85);
+            ctx.fillStyle = '#fff3ea';
+            ctx.beginPath();
+            ctx.arc(b.x, b.y + 1, r * 0.8, 0, Math.PI * 2);
+            ctx.fill();
         }
 
         const p = this._player;
-        if (p && !p.dead && this._sprites.ship?.complete) {
-            if (p.invuln <= 0 || Math.floor(p.invuln * 10) % 2 === 0) {
-                ctx.drawImage(this._sprites.ship, p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
-            }
+        if (p && !p.dead) {
+            for (const side of [-4, 4]) glow(ctx, p.x + side, p.y + 8, 5 + Math.sin(now * 40 + side) * 0.8, '#5fe9ff', 0.8);
+            ctx.globalAlpha = p.invuln > 0 ? 0.6 + Math.sin(p.invuln * 14) * 0.3 : 1;
+            sprite(ctx, this._sprites.ship, p.x, p.y, p.w, p.h);
+            ctx.globalAlpha = 1;
         }
 
-        for (const pt of this._particles) {
-            ctx.globalAlpha = Math.max(0, pt.life * 2);
-            ctx.fillStyle = pt.color;
-            ctx.fillRect(pt.x - 1, pt.y - 1, 2, 2);
-        }
-        ctx.globalAlpha = 1;
+        for (const pt of this._particles) glow(ctx, pt.x, pt.y, 4.5, pt.color, Math.min(1, pt.life * 2));
     },
 });

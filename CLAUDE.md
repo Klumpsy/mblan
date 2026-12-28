@@ -1,7 +1,7 @@
 # MBLAN26 — project guide for Claude
 
 MBLAN is a Dutch LAN-party site (tournaments, a photo timeline, news, a Discord
-bot, and a pixel "Arti" farm mini-game on the landing page). Mobile-first.
+bot, and a game per edition). Mobile-first.
 
 ## Stack
 
@@ -22,9 +22,10 @@ copy (the emoji *reactions* feature is the deliberate exception).
 The site is being moved to a new look, see
 `docs/superpowers/specs/2026-12-28-schuur-design.md`: smooth graphics, dark
 gamer style, cut corners, two neon colours and a font per edition
-(`config/worlds.php`). No pixel look, no white cards. Pages that have not been
-converted yet still use the old vocabulary (`frame-wood`, `btn-wood`,
-`font-pixel`, `.pixel`); don't use it for anything new.
+(`config/worlds.php`). No pixel look, no white cards. `frame-wood` and
+`btn-wood` are old names for the new panels and buttons. Both games draw the
+images in `public/images/game/hd/`; the original sprites next to them are kept.
+Never change the rules of a game: old scores have to stay comparable.
 
 ## The barn (front page)
 
