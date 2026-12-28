@@ -59,6 +59,13 @@ class EditionResource extends Resource
                 ->label('Tagline')
                 ->maxLength(255),
 
+            \Filament\Forms\Components\Select::make('game')
+                ->label('Editiespel')
+                ->options(['maze' => 'Het doolhof van Arti', 'space' => 'Arti in Space'])
+                ->placeholder('Geen spel')
+                ->unique(ignoreRecord: true)
+                ->helperText('Elk spel hoort bij een editie. Scores tellen mee zolang die editie actief is, daarna staat de uitslag vast.'),
+
             ColorPicker::make('primary_color')
                 ->label('Hoofdkleur')
                 ->required()

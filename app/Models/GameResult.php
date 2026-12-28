@@ -20,6 +20,22 @@ class GameResult extends Model
         'time_ms' => 'integer',
     ];
 
+    /** The finished runs of an edition, best first. */
+    public static function ranking(Edition $edition): \Illuminate\Database\Eloquent\Builder
+    {
+        return static::query()
+            ->select('game_results.*')
+            ->join('users', 'users.id', '=', 'game_results.user_id')
+            ->forEdition($edition)
+            ->where('game_results.completed', true)
+            ->orderByRaw('game_results.score IS NULL')
+            ->orderByDesc('game_results.score')
+            ->orderBy('game_results.catches')
+            ->orderByRaw('game_results.time_ms IS NULL')
+            ->orderBy('game_results.time_ms')
+            ->orderBy('users.name');
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

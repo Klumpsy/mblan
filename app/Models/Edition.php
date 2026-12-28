@@ -17,7 +17,7 @@ class Edition extends Model
 
     protected $fillable = [
         'name', 'year', 'slug', 'is_active', 'primary_color', 'palette',
-        'logo_path', 'hero_image_path', 'tagline', 'starts_at', 'ends_at',
+        'logo_path', 'hero_image_path', 'tagline', 'game', 'starts_at', 'ends_at',
         'scenery_set', 'scenery_sprites',
     ];
 
@@ -49,6 +49,12 @@ class Edition extends Model
         return $exists = $exists || \Illuminate\Support\Facades\Schema::hasTable('editions');
     }
 
+    /** The edition a game ('maze' or 'space') belongs to. */
+    public static function forGame(string $game): ?self
+    {
+        return static::where('game', $game)->orderByDesc('is_active')->orderByDesc('year')->first();
+    }
+
     /** The active edition's name for UI branding (eyebrows, titles). */
     public static function currentName(): string
     {
@@ -63,7 +69,18 @@ class Edition extends Model
      */
     public static function currentBrand(): array
     {
-        preg_match('/^(\D*)(.*)$/u', static::currentName(), $m);
+        return static::splitBrand(static::currentName());
+    }
+
+    /** This edition's own name, split the same way. */
+    public function brand(): array
+    {
+        return static::splitBrand($this->name);
+    }
+
+    private static function splitBrand(string $name): array
+    {
+        preg_match('/^(\D*)(.*)$/u', $name, $m);
 
         return [$m[1] !== '' ? $m[1] : 'MBLAN', $m[2] ?? ''];
     }

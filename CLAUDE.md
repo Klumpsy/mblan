@@ -17,11 +17,26 @@ bot, and a pixel "Arti" farm mini-game on the landing page). Mobile-first.
 ## House style (important)
 
 Dutch UI copy. Sober — **no decorative emoji** in Discord messages or general
-copy (the emoji *reactions* feature is the deliberate exception). Visual
-vocabulary: `clip-corner`, `metal-edge`, `frame-wood`, `btn-wood`, forge colors
-(`forge-black/graphite/steel`, `primary-*` green `#37c26f`/`#65E59A`),
-`font-display`, `font-pixel`, `.pixel` (pixelated rendering), `sprite-bob`
-animation. Reuse these; don't introduce a new look.
+copy (the emoji *reactions* feature is the deliberate exception).
+
+The site is being moved to a new look, see
+`docs/superpowers/specs/2026-12-28-schuur-design.md`: smooth graphics, dark
+gamer style, cut corners, two neon colours and a font per edition
+(`config/worlds.php`). No pixel look, no white cards. Pages that have not been
+converted yet still use the old vocabulary (`frame-wood`, `btn-wood`,
+`font-pixel`, `.pixel`); don't use it for anything new.
+
+## The barn (front page)
+
+- `/` = `BarnController` + `BarnFeed` + `resources/views/barn.blade.php`.
+  `resources/js/barn/index.js` is the page, `scene.js` the three.js scene
+  (loaded on demand). Without WebGL2 it shows stills from `public/images/barn`.
+- Guests never receive names, scores, photos or news, not even hidden in the
+  HTML: `BarnFeed` leaves them out unless `$member` is true.
+- A game belongs to one edition (`editions.game`: `maze` or `space`). Results
+  count only while that edition is active; later runs go to `game_replays`.
+  Never write old games' scores to the active edition.
+- Trophies: `TrophyCabinet` = hand-made `Trophy` rows + tournament winners.
 
 ## Key domains
 

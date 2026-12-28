@@ -4,21 +4,21 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-    <meta name="description" content="{{ \App\Models\Edition::currentName() }}. High tech in een houten schuur, de Martin en Bart LAN party.">
+    <meta name="description" content="{{ ($edition?->name ?? 'MBLAN') }}. High tech in een houten schuur, de Martin en Bart LAN party.">
 
-    <title>{{ \App\Models\Edition::currentName() }}</title>
+    <title>{{ ($edition?->name ?? 'MBLAN') }}</title>
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=chakra-petch:400,500,600,700|montserrat:400,500,600,700|press-start-2p:400&display=swap" rel="stylesheet" />
 
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <x-edition-theme />
+    <x-edition-theme :edition="$edition" />
     @livewireStyles
 </head>
 
 @php
-    [$brandBase, $brandAccent] = \App\Models\Edition::currentBrand();
+    [$brandBase, $brandAccent] = ($edition?->brand() ?? ['MBLAN', '']);
     $bossRegistry = json_decode(file_get_contents(resource_path('js/space-classic/bosses.json')), true);
 @endphp
 

@@ -18,7 +18,8 @@
         "vitest": "^5.0.5"
     },
     "dependencies": {
-        "heic2any": "^0.0.4"
+        "heic2any": "^0.0.4",
+        "three": "^0.188.0"
     },
     "overrides": {
         "@tailwindcss/typography": {

@@ -601,6 +601,9 @@ export default (config = {}) => ({
                     'Accept': 'application/json',
                 },
                 body: JSON.stringify({ score: this.score, completed: true }),
+            }).then((r) => {
+                // Saved: do not send it again from the layout on every page.
+                if (r.ok) document.cookie = 'mblan_done=; path=/; max-age=0; samesite=lax';
             }).catch(() => {});
         }
 

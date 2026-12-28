@@ -14,6 +14,8 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+                'resources/css/barn.css',
+                'resources/js/barn/index.js',
             ],
             refresh: true,
         }),

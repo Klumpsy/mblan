@@ -4,6 +4,7 @@ import { imageUpload } from './image-upload';
 import { timelineChase } from './timeline-chase';
 import { timelineLightbox } from './timeline-lightbox';
 import spaceClassic from './space-classic';
+import barnGame from './maze/barn-game';
 import { editionCountdown } from './edition-countdown';
 import { initSpaceStars, initParallax } from './space-stars';
 import { knockoutImage } from './logo-knockout';
@@ -66,6 +67,9 @@ document.addEventListener('alpine:init', () => {
     // spaceClassic: de editie-klassieker op /spel (Arti in Space) — een
     // Galaxian-achtige oneindige shooter. Zie resources/js/space-classic.js.
     Alpine.data('spaceClassic', spaceClassic);
+
+    // barnGame: het doolhof van MBLAN26 op /spel/mblan26.
+    Alpine.data('barnGame', barnGame);
 
     // editionCountdown: de aftelklok op de themische landingspagina.
     Alpine.data('editionCountdown', editionCountdown);

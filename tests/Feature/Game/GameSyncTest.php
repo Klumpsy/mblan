@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Edition;
+use App\Models\GameReplay;
 use App\Models\GameResult;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,6 +21,15 @@ function currentResult(User $user): ?GameResult
     return GameResult::where('user_id', $user->id)
         ->where('edition_id', Edition::current()->id)
         ->first();
+}
+
+/** An active edition whose game is Arti in Space, like MBLAN27. */
+function activeSpaceEdition(): Edition
+{
+    $edition = Edition::factory()->create(['game' => 'space']);
+    $edition->activate();
+
+    return $edition;
 }
 
 function seedResult(User $user, array $attributes): GameResult
@@ -129,6 +139,7 @@ test('negative catch counts are clamped to zero', function () {
 */
 
 test('a completed space run stores the score for the active edition', function () {
+    activeSpaceEdition();
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -142,6 +153,7 @@ test('a completed space run stores the score for the active edition', function (
 });
 
 test('only a higher score overwrites the personal best', function () {
+    activeSpaceEdition();
     $user = User::factory()->create();
 
     $this->actingAs($user)->postJson(route('game.sync'), ['score' => 900, 'completed' => true]);
@@ -153,6 +165,7 @@ test('only a higher score overwrites the personal best', function () {
 });
 
 test('score runs stay apart per edition', function () {
+    activeSpaceEdition();
     $user = User::factory()->create();
     $old = Edition::factory()->create();
     GameResult::create(['user_id' => $user->id, 'edition_id' => $old->id, 'completed' => true, 'score' => 5000]);
@@ -161,4 +174,62 @@ test('score runs stay apart per edition', function () {
 
     expect(currentResult($user)->score)->toBe(100)
         ->and(GameResult::where('user_id', $user->id)->count())->toBe(2);
+});
+
+/*
+|--------------------------------------------------------------------------
+| Elk spel hoort bij zijn eigen editie
+|--------------------------------------------------------------------------
+*/
+
+test('a maze run never lands in the edition of another game', function () {
+    $user = User::factory()->create();
+    $space = activeSpaceEdition();
+
+    $this->actingAs($user)
+        ->postJson(route('game.sync'), ['caught' => 0, 'completed' => true, 'time' => 1000])
+        ->assertOk()
+        ->assertJson(['replay' => true]);
+
+    expect(GameResult::forEdition($space)->count())->toBe(0);
+});
+
+test('the ranking of a closed edition is locked and replays are kept apart', function () {
+    $user = User::factory()->create();
+    $maze = Edition::where('slug', 'mblan26')->sole();
+    $original = seedResult($user, ['catches' => 5, 'completed' => true, 'time_ms' => 60000]);
+    activeSpaceEdition();
+
+    $send = fn (int $caught, int $time) => $this->actingAs($user)
+        ->postJson(route('game.sync'), ['caught' => $caught, 'completed' => true, 'time' => $time]);
+
+    $send(3, 50000);
+    $send(3, 40000);
+    $send(9, 10000);
+
+    expect($original->fresh()->only('catches', 'time_ms'))->toBe(['catches' => 5, 'time_ms' => 60000])
+        ->and(GameReplay::forEdition($maze)->sole()->only('catches', 'time_ms'))->toBe(['catches' => 3, 'time_ms' => 40000]);
+});
+
+test('a space score stays with its edition when a newer edition opens', function () {
+    $user = User::factory()->create();
+    $space = activeSpaceEdition();
+    seedResult($user, ['score' => 700, 'completed' => true]);
+    $next = Edition::factory()->create();
+    $next->activate();
+
+    $this->actingAs($user)->postJson(route('game.sync'), ['score' => 9000, 'completed' => true]);
+
+    expect(GameResult::forEdition($next)->count())->toBe(0)
+        ->and(GameResult::forEdition($space)->sole()->score)->toBe(700)
+        ->and(GameReplay::forEdition($space)->sole()->score)->toBe(9000);
+});
+
+test('every edition serves its own game', function () {
+    $space = activeSpaceEdition();
+    $none = Edition::where('slug', 'mblan24')->sole();
+
+    $this->get(route('spel', 'mblan26'))->assertOk()->assertSee('barnGame', escape: false)->assertSee('MBLAN26');
+    $this->get(route('spel', $space))->assertOk()->assertSee('spaceClassic', escape: false);
+    $this->get(route('spel', $none))->assertNotFound();
 });

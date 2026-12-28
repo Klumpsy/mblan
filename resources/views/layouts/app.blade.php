@@ -75,6 +75,9 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
                 body: JSON.stringify(payload),
+            }).then(function (r) {
+                // Opgeslagen: niet op elke pagina opnieuw versturen.
+                if (r.ok && payload.completed) document.cookie = 'mblan_done=; path=/; max-age=0; samesite=lax';
             }).catch(function () {});
         })();
     </script>
