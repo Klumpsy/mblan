@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\AchievementEvaluator;
 use App\Support\AchievementArt;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -17,6 +18,7 @@ use Livewire\Component;
  */
 class UserAchievements extends Component
 {
+    #[Locked]
     public int $userId;
 
     public function mount(?User $user = null): void

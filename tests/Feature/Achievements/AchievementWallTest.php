@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Support\AchievementArt;
 use App\Support\AchievementMetrics;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
@@ -38,3 +39,9 @@ it('shows what is won, what is close and how many players have it', function () 
         ->assertSee('2 van de 2 spelers')
         ->assertSee('Nog door niemand behaald');
 });
+
+it('does not let a browser switch the wall to somebody else', function () {
+    $other = User::factory()->create();
+
+    Livewire::actingAs(User::factory()->create())->test(UserAchievements::class)->set('userId', $other->id);
+})->throws(CannotUpdateLockedPropertyException::class);
