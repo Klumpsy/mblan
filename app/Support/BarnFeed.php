@@ -44,6 +44,7 @@ class BarnFeed
             'news' => collect(),
             'results' => collect(),
             'replays' => collect(),
+            'participants' => collect(),
         ];
 
         return $member ? array_merge($feed, $this->memberPart($edition)) : $feed;
@@ -67,37 +68,47 @@ class BarnFeed
             'now' => $items->first(fn ($i) => $i->start->isPast() && $i->end?->isFuture()),
             'next' => $items->filter(fn ($i) => $i->start->isFuture())->sortBy('start')->take(3)->values(),
             'tournaments' => $this->tournaments($edition),
-            'photos' => Photo::forEdition($edition)->latest()->get(['id', 'story', 'image']),
-            'news' => News::forEdition($edition)->published()->orderByDesc('published_at')->take(5)->get(),
-            'results' => GameResult::ranking($edition)->with('user:id,name')->take(5)->get(),
+            'photos' => Photo::forEdition($edition)->latest()->with('user:id,name')->get(['id', 'story', 'image', 'user_id']),
+            'news' => News::forEdition($edition)->published()->orderByDesc('published_at')->get(),
+            'results' => GameResult::ranking($edition)->with('user:id,name')->take(10)->get(),
             'replays' => $this->replays($edition),
+            'participants' => $edition->participants()->orderBy('name')->get(),
         ];
     }
 
-    /** @return Collection<int, array{name: string, concluded: bool, podium: Collection}> */
+    /** @return Collection<int, array{name: string, game: ?string, concluded: bool, standings: Collection, podium: Collection}> */
     private function tournaments(Edition $edition): Collection
     {
-        return Tournament::forEdition($edition)->orderBy('id')->get()->map(fn (Tournament $tournament) => [
-            'name' => $tournament->name,
-            'concluded' => $tournament->concluded,
-            'podium' => $tournament->concluded
-                ? $tournament->getLeaderboard()
-                    ->whereNotNull('ranking')
-                    // Team names in an individual tournament are only lobbies.
-                    ->map(fn ($row) => ['who' => ($tournament->is_team_based ? $row['team_name'] : null) ?: $row['name']] + $row)
-                    ->unique('who')
-                    ->take(4)
-                    ->map(fn ($row) => [
-                        'place' => $row['ranking'],
-                        'name' => $row['who'],
-                        'score' => match (true) {
-                            $row['score'] === null => '',
-                            $tournament->isTimeBased() => TimeScore::format((int) $row['score']),
-                            default => (string) $row['score'],
-                        },
-                    ])->values()
-                : collect(),
-        ]);
+        return Tournament::forEdition($edition)->with('game:id,name')->orderBy('id')->get()->map(function (Tournament $tournament) use ($edition) {
+            // What was never closed off in an old edition is history all the same.
+            $standings = $tournament->concluded || ! $edition->is_active ? $this->standings($tournament) : collect();
+
+            return [
+                'name' => $tournament->name,
+                'game' => $tournament->game?->name,
+                'concluded' => $tournament->concluded,
+                'standings' => $standings,
+                'podium' => $tournament->concluded ? $standings->take(4) : collect(),
+            ];
+        });
+    }
+
+    private function standings(Tournament $tournament): Collection
+    {
+        return $tournament->getLeaderboard()
+            ->whereNotNull('ranking')
+            // Team names in an individual tournament are only lobbies.
+            ->map(fn ($row) => ['who' => ($tournament->is_team_based ? $row['team_name'] : null) ?: $row['name']] + $row)
+            ->unique('who')
+            ->map(fn ($row) => [
+                'place' => $row['ranking'],
+                'name' => $row['who'],
+                'score' => match (true) {
+                    $row['score'] === null => '',
+                    $tournament->isTimeBased() => TimeScore::format((int) $row['score']),
+                    default => (string) $row['score'],
+                },
+            ])->values();
     }
 
     private function replays(Edition $edition): Collection

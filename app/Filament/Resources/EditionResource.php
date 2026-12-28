@@ -53,7 +53,7 @@ class EditionResource extends Resource
                 ->required()
                 ->alphaDash()
                 ->unique(ignoreRecord: true)
-                ->helperText('Voor de URL, bijv. "mblan27" wordt /edities/mblan27.'),
+                ->helperText('Voor de URL, bijv. "mblan27" wordt /edities/mblan27. Die link opent de schuur van deze editie.'),
 
             TextInput::make('tagline')
                 ->label('Tagline')

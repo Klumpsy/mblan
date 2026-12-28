@@ -3,58 +3,21 @@
 namespace App\Http\Controllers;
 
 use App\Models\Edition;
-use App\Models\GameResult;
-use App\Models\News;
-use App\Models\Photo;
-use App\Models\Schedule;
-use App\Models\Signup;
-use App\Models\Tournament;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
 
 /**
- * The edition archive: a list of all editions and a read-only recap page per
- * archived edition, rendered in that edition's own accent colors.
+ * Everything about an edition is inside its barn. These addresses only keep old
+ * links working: the list goes to the yard, an edition straight into its barn.
  */
 class EditionController extends Controller
 {
-    public function index(): View
+    public function index(): RedirectResponse
     {
-        return view('editions.index', [
-            'editions' => Edition::orderByDesc('year')->get(),
-        ]);
+        return redirect()->route('home');
     }
 
-    public function show(Edition $edition): View|RedirectResponse
+    public function show(Edition $edition): RedirectResponse
     {
-        // The live site IS the active edition; its recap is the site itself.
-        if ($edition->is_active) {
-            return redirect()->route('schedule');
-        }
-
-        // Deelnemers uit de pivot; oude edities zonder pivot-data vallen
-        // terug op de bevestigde aanmeldingen.
-        $participantCount = $edition->participants()->count()
-            ?: Signup::forEdition($edition)->where('confirmed', true)->count();
-
-        return view('editions.show', [
-            'edition' => $edition,
-            'participantCount' => $participantCount,
-            'participants' => $edition->participants()->orderBy('name')->get(),
-            'schedules' => Schedule::forEdition($edition)
-                ->with([
-                    'games' => fn ($q) => $q->orderByPivot('start_date'),
-                    'blocks' => fn ($q) => $q->orderBy('start_date'),
-                ])
-                ->orderBy('date')
-                ->get(),
-            'tournaments' => Tournament::forEdition($edition)->with('game')->get(),
-            'photos' => Photo::forEdition($edition)->with('user')->latest()->get(),
-            'news' => News::forEdition($edition)->published()->orderByDesc('published_at')->get(),
-            'gameResults' => GameResult::ranking($edition)
-                ->with('user:id,name,profile_photo_path')
-                ->take(10)
-                ->get(),
-        ]);
+        return redirect()->route('home', ['binnen' => 1, 'editie' => $edition->slug]);
     }
 }

@@ -13,12 +13,10 @@ beforeEach(function () {
     $this->old = Edition::where('slug', 'mblan25')->firstOrFail();
 });
 
-it('lists all editions with the active one marked', function () {
-    $this->actingAs($this->user)->get('/edities')
-        ->assertOk()
-        ->assertSee('MBLAN26')
-        ->assertSee('MBLAN25')
-        ->assertSee('Huidige editie');
+it('sends old links to the barn', function () {
+    $this->actingAs($this->user)->get('/edities')->assertRedirect(route('home'));
+    $this->get('/edities/mblan25')->assertRedirect(route('home', ['binnen' => 1, 'editie' => 'mblan25']));
+    $this->get('/edities/mblan26')->assertRedirect(route('home', ['binnen' => 1, 'editie' => 'mblan26']));
 });
 
 it('shows an archived edition recap with its data', function () {
@@ -29,7 +27,7 @@ it('shows an archived edition recap with its data', function () {
     News::factory()->create(['title' => 'Oud maar goud', 'edition_id' => $this->old->id]);
     GameResult::create(['user_id' => $winner->id, 'edition_id' => $this->old->id, 'catches' => 2, 'completed' => true, 'time_ms' => 50000]);
 
-    $this->actingAs($this->user)->get('/edities/mblan25')
+    $this->actingAs($this->user)->get('/')
         ->assertOk()
         ->assertSee('MBLAN25')
         ->assertSee('Retro Kart Cup')
@@ -52,24 +50,12 @@ it('shows the game schedule of an archived edition on its recap', function () {
     ]);
     $day->blocks()->create(['title' => 'Retro BBQ', 'start_date' => '2025-08-02 17:00:00', 'end_date' => '2025-08-02 19:00:00']);
 
-    $this->actingAs($this->user)->get('/edities/mblan25')
+    $this->actingAs($this->user)->get('/')
         ->assertOk()
         ->assertSee('Zaterdag Retro')
         ->assertSee('Quake Klassiek')
         ->assertSee('14:00')
         ->assertSee('Retro BBQ');
-});
-
-it('redirects the active edition recap to the live site', function () {
-    $this->actingAs($this->user)->get('/edities/mblan26')
-        ->assertRedirect(route('schedule'));
-});
-
-it('renders the recap in the archived edition colors', function () {
-    $this->old->update(['primary_color' => '#ff0000', 'palette' => null]);
-
-    $this->actingAs($this->user)->get('/edities/mblan25')
-        ->assertSee('--c-primary-500: 255 0 0', false);
 });
 
 it('requires login', function () {

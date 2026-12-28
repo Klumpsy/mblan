@@ -50,7 +50,7 @@ it('backfills a timeline photo into an older edition with its own date', functio
 it('shows backfilled photos on that edition recap', function () {
     Photo::factory()->create(['story' => 'Terug in de tijd', 'edition_id' => $this->old->id]);
 
-    $this->actingAs(User::factory()->create())->get('/edities/mblan25')
+    $this->actingAs(User::factory()->create())->get('/')
         ->assertOk()
         ->assertSee('Terug in de tijd');
 });

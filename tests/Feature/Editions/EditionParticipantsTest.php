@@ -72,9 +72,9 @@ it('attaches multiple participants in one go', function () {
 it('shows the participant count on the recap', function () {
     $this->old->participants()->attach(User::factory()->count(3)->create());
 
-    $this->actingAs(User::factory()->create())->get('/edities/mblan25')
+    $this->actingAs(User::factory()->create())->get('/')
         ->assertOk()
-        ->assertViewHas('participantCount', 3);
+        ->assertSee('3 deelnemers in 2025');
 });
 
 it('shows a participants section with names and avatars on the recap', function () {
@@ -82,7 +82,7 @@ it('shows a participants section with names and avatars on the recap', function 
     $bram = User::factory()->create(['name' => 'Bram Bunder']);
     $this->old->participants()->attach([$anna->id, $bram->id]);
 
-    $this->actingAs(User::factory()->create())->get('/edities/mblan25')
+    $this->actingAs(User::factory()->create())->get('/')
         ->assertOk()
         ->assertSee('Deelnemers')
         ->assertSee('Anna Archief')

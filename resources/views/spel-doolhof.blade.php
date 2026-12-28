@@ -145,8 +145,10 @@
         </div>
 
         {{-- login (wooden) --}}
+        @guest
         <a href="{{ route('login') }}" @click.prevent.stop="open = true"
             class="btn-wood clip-corner absolute right-3 top-3 z-30 !px-3 !py-2 text-sm">Inloggen</a>
+        @endguest
 
         {{-- notice --}}
         <div x-show="notice" x-cloak x-transition class="pointer-events-none absolute inset-x-0 top-[26%] z-30 px-6 text-center max-sm:top-[66%]">
@@ -186,7 +188,7 @@
                     class="btn-wood clip-corner mb-4 w-full text-xs">Opnieuw spelen</button>
 
                 @auth
-                    <a href="{{ route('schedule') }}" class="btn-wood clip-corner w-full text-xs">Betreed De Schuur</a>
+                    <a href="{{ route('home', ['binnen' => 1]) }}" class="btn-wood clip-corner w-full text-xs">Betreed De Schuur</a>
                 @else
                     <div x-data="{ showEmail: {{ $errors->any() ? 'true' : 'false' }} }">
                         {{-- Primary: log in with Discord --}}

@@ -13,13 +13,7 @@ it('shows the barn of the active edition behind every page, without pixel sprite
         ->assertSee('images/barn/27.webp')
         ->assertDontSee('images/farm/')
         ->assertDontSee('images/scenery/');
-})->with(['/schedule', '/tijdlijn', '/tournaments', '/pizza', '/nieuws', '/edities', '/user/profile']);
-
-it('shows the barn of an old edition behind its recap', function () {
-    $this->actingAs(User::factory()->create())->get('/edities/mblan25')
-        ->assertOk()
-        ->assertSee('images/barn/25.webp');
-});
+})->with(['/schedule', '/tijdlijn', '/tournaments', '/pizza', '/nieuws', '/user/profile']);
 
 it('exposes mascot and landmark roles per set and from uploads', function () {
     $edition = Edition::current();

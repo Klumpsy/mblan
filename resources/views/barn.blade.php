@@ -2,7 +2,7 @@
     use App\Support\TimeScore;
 
     $time = fn ($date) => $date?->format('H:i') ?? '';
-    $menu = ['programma' => 'Programma', 'toernooien' => 'Toernooien', 'spel' => 'Editiespel', 'fotos' => "Foto's", 'pizza' => 'Pizza', 'ranglijst' => 'Ranglijst', 'prijzen' => 'Prijzenkast', 'nieuws' => 'Nieuws'];
+    $menu = ['programma' => 'Programma', 'toernooien' => 'Toernooien', 'spel' => 'Editiespel', 'fotos' => "Foto's", 'deelnemers' => 'Deelnemers', 'pizza' => 'Pizza', 'ranglijst' => 'Ranglijst', 'prijzen' => 'Prijzenkast', 'nieuws' => 'Nieuws'];
     $games = ['maze' => 'Het doolhof van Arti', 'space' => 'Arti in Space'];
     $result = fn ($r, $game) => $game === 'space' ? $r->score.' punten' : $r->catches.'x gepakt'.($r->time_ms ? ', '.TimeScore::format($r->time_ms) : '');
 
@@ -13,15 +13,17 @@
         $lead = $f['now'] ?? $f['next']->first();
 
         return [
-            'key' => $e->id, 'year' => $e->year, 'name' => $e->name,
+            'key' => $e->id, 'slug' => $e->slug, 'year' => $e->year, 'name' => $e->name,
             'scene' => $f['world']['scene'], 'own' => config("worlds.{$e->slug}") !== null,
             'a' => $f['world']['a'], 'b' => $f['world']['b'],
             'css' => ['--a' => $f['world']['a'], '--b' => $f['world']['b'], '--bg' => $f['world']['bg'], '--ink' => $f['world']['ink'], '--disp' => $f['world']['font'].', sans-serif',
                 '--still' => "url('".asset("images/barn/{$f['world']['scene']}.webp")."')", '--still-in' => $member ? "url('".asset('images/barn/binnen.webp')."')" : 'none'],
-            'wall' => $e->is_active ? ['Naar de tijdlijn', route('timeline')] : ['Naar de terugblik', route('editions.show', $e)],
+            'wall' => $member && $e->is_active ? route('timeline') : null,
+            'count' => $f['photos']->count(),
             'shelf' => $f['shelf'],
             'photos' => $f['photos']->take(10)->map(fn ($p) => route('photos.thumb', $p))->values(),
-            'gallery' => $f['photos']->map(fn ($p) => ['id' => $p->id, 'small' => route('photos.thumb', $p), 'big' => asset('storage/'.$p->image), 'text' => $p->story])->values(),
+            'gallery' => $f['photos']->map(fn ($p) => ['id' => $p->id, 'small' => route('photos.thumb', $p), 'big' => asset('storage/'.$p->image), 'text' => collect([$p->story, $p->user?->name])->filter()->join(' · ')])
+                ->when($member && $e->hero_image_path, fn ($all) => $all->push(['id' => 0, 'small' => asset('storage/'.$e->hero_image_path), 'big' => asset('storage/'.$e->hero_image_path), 'text' => "Poster van {$e->name}"]))->values(),
             'board' => $played ? ['title' => $played['name'], 'rows' => $played['podium']] : null,
             'screen' => $lead ? [
                 'label' => $f['now'] ? 'Nu bezig' : 'Straks',
@@ -35,6 +37,15 @@
 <html lang="nl">
 <head>
     <meta charset="utf-8">
+    <script>
+        // A page inside the barn linked back to the barn: close that screen instead of
+        // showing a barn in a barn. After logging out, the whole page starts again.
+        if (self !== top) {
+            if (parent.document.body.dataset.member !== '{{ $member ? 1 : 0 }}') top.location.href = '/';
+            else parent.dispatchEvent(new Event('barn:close'));
+            window.stop();
+        }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ $current?->name ?? 'MBLAN' }}, de LAN-party van Martin en Bart in een echte schuur.">
     <title>{{ $current?->name ?? 'MBLAN' }}</title>
@@ -53,7 +64,7 @@
 
     <div class="top">
         @auth
-            <a href="{{ route('profile.show') }}">{{ auth()->user()->name }}</a>
+            <a href="{{ route('profile.show') }}" id="me" data-title="Jouw profiel">{{ auth()->user()->name }}</a>
         @else
             <button type="button" id="login">Inloggen</button>
         @endauth
@@ -79,12 +90,18 @@
 
     @if ($member)
     <div id="gal" role="dialog" aria-label="Foto's">
-        <header><h2>Foto's</h2><p id="gt"></p><a class="add" id="wall"></a></header>
+        <header><h2>Foto's</h2><p id="gt"></p><a class="add" id="wall" data-title="Tijdlijn">Deel een foto</a></header>
         <button type="button" class="x" id="gx" aria-label="Sluiten">×</button>
         <div class="scroll"><div class="grid" id="grid"></div></div>
         <div id="one"><img alt="" id="big">
             <button type="button" class="nav p" aria-label="Vorige foto">‹</button><button type="button" class="nav n" aria-label="Volgende foto">›</button>
             <button type="button" class="x" aria-label="Terug naar alle foto's">×</button><span id="cnt"></span></div>
+    </div>
+
+    <div id="win" role="dialog" aria-labelledby="wt">
+        <header><h2 id="wt"></h2></header>
+        <button type="button" class="x" id="wx" aria-label="Terug naar de schuur">×</button>
+        <iframe id="wf" title="" allow="autoplay; fullscreen; clipboard-write"></iframe>
     </div>
 
     <nav class="bar" id="bar" aria-label="In de schuur">
@@ -98,7 +115,6 @@
 @foreach ($feeds as $f)
     @php($e = $f['edition'])
     @php($active = $e->is_active)
-    @php($recap = route('editions.show', $e))
     <template id="copy-{{ $e->id }}">
         <h1>{{ $e->brand()[0] }}<em>{{ $e->brand()[1] }}</em></h1>
         <p class="line">{{ $e->tagline ? $e->tagline.'. ' : '' }}@if ($e->starts_at){{ $e->starts_at->locale('nl')->isoFormat('D MMMM') }}@if ($e->ends_at) t/m {{ $e->ends_at->locale('nl')->isoFormat('D MMMM YYYY') }}@else {{ $e->starts_at->year }}@endif.@elseif ($active)Datum volgt.@endif</p>
@@ -124,19 +140,28 @@
             @if ($key === 'programma')
                 @forelse ($f['days'] as $day)
                     <h3>{{ $day['name'] }}</h3>
-                    @foreach ($day['items'] as $item)<div class="row"><span>{{ $item->name }}</span><span>{{ $time($item->start) }}</span></div>@endforeach
+                    @foreach ($day['items'] as $item)
+                        <div class="row"><span>@if ($item->game_id)<a href="{{ route('games.show', $item->game_id) }}">{{ $item->name }}</a>@else{{ $item->name }}@endif @if ($item->is_tournament)<small>Toernooi</small>@endif</span><span>{{ $time($item->start) }}{{ $item->end ? ' - '.$time($item->end) : '' }}</span></div>
+                    @endforeach
                 @empty
                     <p>{{ $active ? 'Het programma volgt.' : 'Van deze editie is nog geen programma ingevoerd.' }}</p>
                 @endforelse
-                @if ($f['days']->isNotEmpty())<a class="go" href="{{ $active ? route('schedule') : $recap }}">Heel het weekend</a>@endif
-                @if ($active)<div class="links"><a href="{{ route('live') }}">Live meekijken</a><a href="{{ config('app.discord_server') }}" target="_blank" rel="noopener">Discord</a></div>@endif
+                @if ($active && $f['days']->isNotEmpty())<a class="go" href="{{ route('schedule') }}" data-title="Programma">Heel het weekend</a>@endif
+                @if ($active)<div class="links"><a href="{{ route('live') }}" data-title="Live">Live meekijken</a><a href="{{ config('app.discord_server') }}" target="_blank" rel="noopener">Discord</a></div>@endif
             @elseif ($key === 'toernooien')
                 @forelse ($f['tournaments'] as $t)
-                    <div class="row"><span>{{ $t['name'] }}</span><span>{{ $t['concluded'] ? ($t['podium']->first()['name'] ?? 'Afgelopen') : 'Open' }}</span></div>
+                    @if ($t['standings']->isEmpty())
+                        <div class="row"><span>{{ $t['name'] }}@if ($t['game'])<small>{{ $t['game'] }}</small>@endif</span><span>{{ $t['concluded'] ? 'Afgelopen' : 'Open' }}</span></div>
+                    @else
+                        <details class="cup" @if ($loop->first) open @endif>
+                            <summary><span>{{ $t['name'] }}@if ($t['game'])<small>{{ $t['game'] }}</small>@endif</span></summary>
+                            @foreach ($t['standings'] as $p)<div class="row"><span>{{ $p['place'] }}. {{ $p['name'] }}</span><span>{{ $p['score'] }}</span></div>@endforeach
+                        </details>
+                    @endif
                 @empty
                     <p>{{ $active ? 'De toernooien worden nog bekendgemaakt.' : 'Van deze editie zijn nog geen toernooien ingevoerd.' }}</p>
                 @endforelse
-                @if ($active || $f['tournaments']->isNotEmpty())<a class="go" href="{{ $active ? route('tournaments') : $recap }}">Alle toernooien</a>@endif
+                @if ($active)<a class="go" href="{{ route('tournaments') }}" data-title="Toernooien">Alle toernooien</a>@endif
             @elseif ($key === 'spel')
                 @if ($e->game)
                     <p>{{ $games[$e->game] ?? '' }}.@unless ($active) De uitslag van toen staat vast, nieuwe rondes komen op een eigen lijst.@endunless</p>
@@ -148,12 +173,18 @@
                             @foreach ($f['replays'] as $r)<div class="row"><span>{{ $loop->iteration }}. {{ $r->user?->name }}</span><span>{{ $result($r, $e->game) }}</span></div>@endforeach
                         @endif
                     @endif
-                    <a class="go" href="{{ route('spel', $e) }}">Spelen</a>
+                    <a class="go" href="{{ route('spel', $e) }}" data-title="{{ $games[$e->game] ?? 'Editiespel' }}">Spelen</a>
                 @else
                     <p>Deze editie heeft geen eigen spel.</p>
                 @endif
+            @elseif ($key === 'deelnemers')
+                @if ($f['participants']->isEmpty())<p>{{ $active ? 'De deelnemers van deze editie volgen nog.' : 'Van deze editie zijn nog geen deelnemers ingevoerd.' }}</p>
+                @else
+                    <p>{{ $f['participants']->count() }} {{ $f['participants']->count() === 1 ? 'deelnemer' : 'deelnemers' }}{{ $active ? '' : ' in '.$e->year }}.</p>
+                    <ul class="crew">@foreach ($f['participants'] as $p)<li><img src="{{ $p->profile_photo_url }}" alt="" width="38" height="38"><span>{{ $p->name }}</span></li>@endforeach</ul>
+                @endif
             @elseif ($key === 'pizza')
-                @if ($active)<p>Kies je pizza en drinken voor de bestelronde.</p><a class="go" href="{{ route('pizza') }}">Kies je pizza</a>
+                @if ($active)<p>Kies je pizza en drinken voor de bestelronde.</p><a class="go" href="{{ route('pizza') }}" data-title="Eten bestellen">Kies je pizza</a>
                 @else<p>De oven is uit. Deze editie is al opgegeten.</p>@endif
             @elseif ($key === 'ranglijst')
                 @php($done = $f['tournaments']->filter(fn ($t) => $t['podium']->isNotEmpty()))
@@ -163,7 +194,7 @@
                 @empty
                     <p>{{ $active ? 'Er zijn nog geen toernooien afgerond.' : 'Van deze editie zijn nog geen uitslagen ingevoerd.' }}</p>
                 @endforelse
-                @if ($active || $done->isNotEmpty())<a class="go" href="{{ $active ? route('tournaments') : $recap }}">Hele ranglijst</a>@endif
+                <a class="go" href="{{ route('tournaments', ['tab' => 'stats']) }}" data-title="Ranglijsten">Bier, foto's en meer</a>
             @elseif ($key === 'prijzen')
                 @foreach ($feeds->sortByDesc(fn ($x) => $x['edition']->year) as $x)
                     <button type="button" class="ed" data-k="{{ $x['edition']->id }}" aria-pressed="false" style="--e:{{ $x['world']['a'] }}"><b>{{ $x['edition']->name }}</b>
@@ -174,11 +205,10 @@
                         @endforelse
                     </button>
                 @endforeach
-                <a class="go" href="{{ route('editions.index') }}">Terugblik per editie</a>
             @elseif ($key === 'nieuws')
-                @forelse ($f['news'] as $n)<a class="row" href="{{ route('news.show', $n) }}"><span>{{ $n->title }}</span><span>{{ $n->published_at?->format('d-m') }}</span></a>
+                @forelse ($f['news'] as $n)<a class="row" href="{{ route('news.show', $n) }}" data-title="Nieuws"><span>{{ $n->title }}</span><span>{{ $n->published_at?->format('d-m') }}</span></a>
                 @empty<p>Er hangt nog niets op het prikbord.</p>@endforelse
-                @if ($active)<a class="go" href="{{ route('news.index') }}">Alle berichten</a>@endif
+                @if ($active)<a class="go" href="{{ route('news.index') }}" data-title="Nieuws">Alle berichten</a>@endif
             @endif
         </template>
     @endforeach

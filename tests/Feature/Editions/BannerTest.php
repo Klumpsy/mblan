@@ -17,11 +17,11 @@ it('shows no banner block when the active edition has none', function () {
         ->assertDontSee('storage/editions/banner-');
 });
 
-it('shows edition banners on the editions overview', function () {
+it('hangs the poster of an edition between its photos', function () {
     Edition::where('slug', 'mblan25')->firstOrFail()
         ->update(['hero_image_path' => 'editions/banner-25.png']);
 
-    $this->actingAs(User::factory()->create())->get('/edities')
+    $this->actingAs(User::factory()->create())->get('/')
         ->assertOk()
-        ->assertSee('storage/editions/banner-25.png');
+        ->assertSee('banner-25.png');
 });

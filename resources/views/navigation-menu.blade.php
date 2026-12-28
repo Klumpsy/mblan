@@ -1,8 +1,8 @@
 {{-- The menu itself is inside the barn. Here only the way back and your own account. --}}
 @php($onProfile = request()->routeIs('profile.show'))
-<nav class="sticky top-0 z-50 border-b border-primary-500/20 bg-forge-black/85 backdrop-blur" aria-label="Menu">
+<nav @class(['site-bar', 'on-profile' => $onProfile, 'sticky top-0 z-50 border-b border-primary-500/20 bg-forge-black/85 backdrop-blur']) aria-label="Menu">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
-        <a href="{{ route('home', ['binnen' => 1]) }}" class="tab inline-flex items-center gap-2 whitespace-nowrap">
+        <a href="{{ route('home', ['binnen' => 1]) }}" class="to-barn tab inline-flex items-center gap-2 whitespace-nowrap">
             <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 4 6 10l6 6" /></svg>
             <span @class(['max-sm:sr-only' => $onProfile])><span class="max-sm:sr-only">Terug naar de </span><span class="max-sm:capitalize">schuur</span></span>
         </a>

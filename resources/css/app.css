@@ -480,6 +480,9 @@
 .dog { position: absolute; transform: translate(-50%, -100%); z-index: 19; }
 .dog img { display: block; width: 100%; animation: sprite-bob 0.3s steps(2, end) infinite; }
 
+/* A page on the screen inside the barn: no bar of its own, except the tabs of the profile. */
+.in-barn .site-bar:not(.on-profile), .in-barn .to-barn { display: none; }
+
 /* Every Arti on the site can be petted. */
 .arti-pet > span { position: relative; display: block; }
 .arti-pet img { display: block; width: 100%; }

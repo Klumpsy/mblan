@@ -35,8 +35,8 @@ it('can reach every page from inside the barn', function () {
     Edition::factory()->create(['name' => 'MBLAN27', 'slug' => 'mblan27', 'year' => 2027])->activate();
 
     $page = $this->actingAs(User::factory()->create())->get('/')->assertOk();
-    foreach (['tournaments', 'news.index', 'live', 'pizza', 'editions.index', 'profile.show'] as $name) {
-        $page->assertSee('href="'.route($name).'"', false);
+    foreach (['tournaments', 'news.index', 'live', 'pizza', 'profile.show'] as $name) {
+        $page->assertSee('href="'.route($name), false);
     }
     $page->assertSee(str_replace('/', '\\/', route('timeline')), false);
 });

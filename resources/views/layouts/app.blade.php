@@ -18,6 +18,17 @@
     {{-- Accent colors of the active edition (recap pages override per editie). --}}
     <x-edition-theme />
 
+    <script>
+        // Opened on the screen inside the barn: that has its own title and close button.
+        if (self !== top) {
+            document.documentElement.classList.add('in-barn');
+            // Pages of others (Discord login) refuse to load in a frame.
+            document.addEventListener('click', (e) => {
+                const a = e.target.closest('a[href]');
+                if (a && ! a.target && (a.origin !== location.origin || a.pathname.startsWith('/auth/'))) a.target = '_top';
+            }, true);
+        }
+    </script>
     @livewireStyles
 </head>
 
@@ -33,10 +44,8 @@
             request()->routeIs('profile.*') || request()->is('user/*') => 'profile',
             default => 'default',
         };
-        // A recap page wears the archived edition's own sprites.
-        $sceneryEdition = request()->routeIs('editions.show') ? request()->route('edition') : null;
     @endphp
-    <x-page-scenery :variant="$sceneryVariant" :edition="$sceneryEdition" />
+    <x-page-scenery :variant="$sceneryVariant" />
 
     <div class="min-h-dvh text-forge-steel">
         <livewire:navigation-menu />
