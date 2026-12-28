@@ -86,9 +86,12 @@
         </div>
 
         <div class="col-span-6 sm:col-span-4">
-            <x-label for="discord_id" value="{{ __('Discord ID') }}" />
-            <x-input id="discord_id" type="text" class="mt-1 block w-full" wire:model="state.discord_id" />
-            <x-input-error for="discord_id" class="mt-2" />
+            <x-label value="Discord" />
+            <p class="mt-1 text-sm text-forge-steel/80">{{ $this->user->discord_id ? 'Je Discord is gekoppeld.' : 'Nog niet gekoppeld.' }}</p>
+            <a href="{{ route('discord.redirect') }}" class="mt-2 inline-block text-sm text-primary-300 transition hover:text-primary-200">
+                {{ $this->user->discord_id ? 'Andere Discord koppelen' : 'Discord koppelen' }}
+            </a>
+            @if (session('discord'))<p class="mt-2 text-sm text-primary-300" role="status">{{ session('discord') }}</p>@endif
         </div>
 
 

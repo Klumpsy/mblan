@@ -33,6 +33,28 @@ class DiscordController extends Controller
         return config('services.discord.redirect') ?: route('discord.callback');
     }
 
+    /** Link a proven Discord account to a member, and move the role along. */
+    private function link(User $user, string $discordId): string
+    {
+        $discord = app(DiscordApiService::class);
+
+        if (User::where('discord_id', $discordId)->whereKeyNot($user->id)->exists()) {
+            return 'Deze Discord hoort al bij een ander account.';
+        }
+
+        $old = (string) $user->discord_id;
+
+        // The old account may not keep the role, or it would outlive this link.
+        if ($old !== $discordId && DiscordApiService::isUserId($old) && ! $discord->removeMemberRole($old)) {
+            return 'Discord reageert niet. Probeer het later opnieuw.';
+        }
+
+        $user->forceFill(['discord_id' => $discordId])->save();
+        $discord->addMemberRole($discordId);
+
+        return 'Je Discord is gekoppeld.';
+    }
+
     /**
      * Handle the callback from Discord: link or create the account, then log in.
      */
@@ -48,7 +70,13 @@ class DiscordController extends Controller
             ]);
         }
 
-        $discordId = $discordUser->getId();
+        $discordId = (string) $discordUser->getId();
+
+        // Already inside: this is someone linking their Discord on the profile.
+        if (Auth::user()?->isApproved() && Auth::user()->hasVerifiedEmail()) {
+            return redirect()->route('profile.show')->with('discord', $this->link(Auth::user(), $discordId));
+        }
+
         $email = $discordUser->getEmail();
         // Discord tells us whether the account's e-mail is verified. We only ever
         // trust the e-mail when it is, otherwise an attacker could register a

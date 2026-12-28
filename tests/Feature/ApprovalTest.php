@@ -162,8 +162,48 @@ it('cannot approve an account whose e-mail is not confirmed', function () {
 it('takes the Discord role away when access is withdrawn, also when Discord is down', function (int $status, bool $removed) {
     config(['discord.bot_token' => 'x', 'discord.guild_id' => '1', 'discord.member_role_id' => '2']);
     Http::fake(['discord.com/*' => Http::response('', $status)]);
-    $user = User::factory()->create(['discord_id' => '77']);
+    $user = User::factory()->create(['discord_id' => '123456789012345677']);
 
     expect($user->revokeApproval())->toBe($removed)->and($user->fresh()->isApproved())->toBeFalse();
-    Http::assertSent(fn ($r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/guilds/1/members/77/roles/2'));
+    Http::assertSent(fn ($r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/guilds/1/members/123456789012345677/roles/2'));
 })->with([[204, true], [404, true], [500, false]]);
+
+it('never puts a made-up Discord id in a request, and tells the admin', function () {
+    config(['discord.bot_token' => 'x', 'discord.guild_id' => '1', 'discord.member_role_id' => '2']);
+    Http::fake();
+    $user = User::factory()->create(['discord_id' => '1/../../../channels/9']);
+
+    expect($user->revokeApproval())->toBeFalse()->and($user->fresh()->isApproved())->toBeFalse();
+    Http::assertNothingSent();
+});
+
+it('does not accept a typed Discord id on the profile', function () {
+    $user = User::factory()->create(['discord_id' => '123456789012345678']);
+    $this->actingAs($user)->put('/user/profile-information', ['name' => 'Nieuw', 'email' => $user->email, 'discord_id' => '999999999999999999']);
+
+    expect($user->fresh()->name)->toBe('Nieuw')->and($user->fresh()->discord_id)->toBe('123456789012345678');
+});
+
+it('links Discord to the account that is logged in and moves the role', function () {
+    config(['discord.bot_token' => 'x', 'discord.guild_id' => '1', 'discord.member_role_id' => '2']);
+    Http::fake(['discord.com/*' => Http::response('', 204)]);
+    $user = User::factory()->create(['discord_id' => '123456789012345678']);
+    comesInWithDiscord('223456789012345678', 'ander-adres@example.org');
+
+    $this->actingAs($user)->get(route('discord.callback'))->assertRedirect(route('profile.show'));
+
+    expect($user->fresh()->discord_id)->toBe('223456789012345678')->and(User::count())->toBe(1);
+    Http::assertSent(fn ($r) => $r->method() === 'DELETE' && str_contains($r->url(), '/123456789012345678/'));
+    Http::assertSent(fn ($r) => $r->method() === 'PUT' && str_contains($r->url(), '/223456789012345678/'));
+    $this->get(route('profile.show'))->assertOk()->assertSee('Je Discord is gekoppeld.');
+});
+
+it('does not link a Discord that belongs to someone else', function () {
+    User::factory()->create(['discord_id' => '223456789012345678']);
+    $user = User::factory()->create(['discord_id' => null]);
+    comesInWithDiscord('223456789012345678', 'x@example.org');
+
+    $this->actingAs($user)->get(route('discord.callback'))->assertSessionHas('discord', 'Deze Discord hoort al bij een ander account.');
+    expect($user->fresh()->discord_id)->toBeNull();
+    $this->assertAuthenticatedAs($user);
+});

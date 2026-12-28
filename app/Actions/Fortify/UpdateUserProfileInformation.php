@@ -11,7 +11,8 @@ use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 {
     /**
-     * Validate and update the given user's profile information.
+     * Validate and update the given user's profile information. The Discord
+     * link is left out on purpose: only Discord itself can prove that one.
      *
      * @param  array<string, mixed>  $input
      */
@@ -19,7 +20,6 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
     {
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
-            'discord_id' => ['nullable', 'string', 'max:100', Rule::unique('users')->ignore($user->id)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             // 12 MB matches the photo timeline; phone photos are a few MB. The
             // OptimizesImages trait on the User model downscales/recompresses the
@@ -40,7 +40,6 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             $user->forceFill([
                 'name' => $input['name'],
                 'email' => $input['email'],
-                'discord_id' => $input['discord_id'] ?? null,
             ])->save();
         }
     }
@@ -55,7 +54,6 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         $user->forceFill([
             'name' => $input['name'],
             'email' => $input['email'],
-            'discord_id' => $input['discord_id'] ?? null,
             'email_verified_at' => null,
         ])->save();
 

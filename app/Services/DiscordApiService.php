@@ -105,7 +105,7 @@ class DiscordApiService
     {
         $roleId = config('discord.member_role_id');
 
-        if (! $this->enabled() || empty($roleId) || empty($discordUserId)) {
+        if (! $this->enabled() || empty($roleId) || ! self::isUserId($discordUserId)) {
             return false;
         }
 
@@ -122,6 +122,12 @@ class DiscordApiService
         }
     }
 
+    /** Discord ids are 17 to 20 digits. Anything else must never reach a URL. */
+    public static function isUserId(string $id): bool
+    {
+        return preg_match('/\A\d{17,20}\z/', $id) === 1;
+    }
+
     /**
      * Take the MBLAN member role away again. True when the person does not have
      * it afterwards, false when Discord could not be reached or refused.
@@ -130,8 +136,12 @@ class DiscordApiService
     {
         $roleId = config('discord.member_role_id');
 
-        if (! $this->enabled() || empty($roleId) || empty($discordUserId)) {
+        if (! $this->enabled() || empty($roleId)) {
             return true; // roles are not managed from here
+        }
+
+        if (! self::isUserId($discordUserId)) {
+            return false; // unknown who this is, so an admin has to check
         }
 
         try {
