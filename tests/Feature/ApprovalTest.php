@@ -9,6 +9,8 @@ use App\Models\News;
 use App\Models\User;
 use App\Notifications\AccountApproved;
 use App\Notifications\ApprovalRequested;
+use Filament\Notifications\Livewire\Notifications;
+use Filament\Notifications\NotificationMailbox;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -248,6 +250,33 @@ it('still deletes the account when Discord is down', function () {
     $user->delete();
 
     expect($user->fresh())->toBeNull();
+});
+
+it('gives no role to an account that was deleted in the meantime', function () {
+    config(['discord.bot_token' => 'x', 'discord.guild_id' => '1', 'discord.member_role_id' => '2']);
+    Http::fake(['discord.com/*' => Http::response('', 204)]);
+    $user = User::factory()->create(['discord_id' => '123456789012345678']);
+    $loadedEarlier = User::find($user->id);
+    $user->delete();
+    $loadedEarlier->grantDiscordRole();
+
+    Http::assertNotSent(fn ($r) => $r->method() === 'PUT');
+});
+
+it('escapes the name in the warning for the admin', function () {
+    config(['discord.bot_token' => 'x', 'discord.guild_id' => '1', 'discord.member_role_id' => '2']);
+    Http::fake(['discord.com/*' => Http::response('', 500)]);
+    $this->actingAs(User::factory()->create(['role' => 'admin']));
+    User::factory()->create(['name' => '<a href="https://slecht.example">Klik</a>', 'discord_id' => '123456789012345678'])->delete();
+
+    app(NotificationMailbox::class)->flush();
+    $shown = new Notifications;
+    $shown->mount();
+    $shown->pullNotifications();
+    $notice = $shown->notifications->first();
+
+    expect($notice->getTitle())->toBe('De Discord-rol staat er nog')
+        ->and($notice->getBody())->toContain('&lt;a href')->not->toContain('<a href');
 });
 
 it('gives no role when access was withdrawn before it was their turn', function () {

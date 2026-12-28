@@ -11,7 +11,9 @@ use App\Notifications\AccountApproved;
 use App\Notifications\ApprovalRequested;
 use App\Services\DiscordApiService;
 use Illuminate\Database\Eloquent\Builder;
+use Filament\Notifications\Notification as AdminNotice;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -274,6 +276,41 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         if (! $this->isApproved()) {
             rescue(fn () => Notification::send(static::where('role', 'admin')->get(), new ApprovalRequested($this)));
+        }
+    }
+
+    /**
+     * Whoever loses the account loses the Discord role with it. Both happen in
+     * one turn of the queue: a grant that comes later finds no account anymore.
+     */
+    public function delete(): ?bool
+    {
+        if (! $this->exists) {
+            return parent::delete();
+        }
+
+        return $this->oneDiscordChangeAtATime(function () {
+            $deleted = parent::delete();
+
+            if ($deleted && $this->discord_id && ! app(DiscordApiService::class)->removeMemberRole($this->discord_id)) {
+                $this->warnAboutLeftoverRole();
+            }
+
+            return $deleted;
+        });
+    }
+
+    private function warnAboutLeftoverRole(): void
+    {
+        Log::warning("Discord role of deleted user {$this->id} could not be removed.", ['discord_id' => $this->discord_id]);
+
+        if (auth()->user()?->isAdmin()) {
+            AdminNotice::make()
+                ->title('De Discord-rol staat er nog')
+                ->body('Het account van '.e($this->name).' is verwijderd, maar Discord werkte niet mee. Haal de rol daar zelf weg.')
+                ->danger()
+                ->persistent()
+                ->send();
         }
     }
 

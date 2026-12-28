@@ -3,8 +3,6 @@
 namespace App\Observers;
 
 use App\Models\User;
-use Filament\Notifications\Notification;
-use Illuminate\Support\Facades\Log;
 
 class UserObserver
 {
@@ -22,28 +20,6 @@ class UserObserver
     public function updated(User $user): void
     {
         //
-    }
-
-    /**
-     * Whoever loses the account loses the Discord role with it. Before the
-     * delete, because afterwards nobody knows which Discord it was.
-     */
-    public function deleting(User $user): void
-    {
-        if ($user->dropDiscordRole()) {
-            return;
-        }
-
-        Log::warning("Discord role of deleted user {$user->id} ({$user->discord_id}) could not be removed.");
-
-        if (auth()->user()?->isAdmin()) {
-            Notification::make()
-                ->title("Haal de Discord-rol van {$user->name} zelf weg")
-                ->body('Het account is verwijderd, maar Discord werkte niet mee.')
-                ->danger()
-                ->persistent()
-                ->send();
-        }
     }
 
     /**
