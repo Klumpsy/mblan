@@ -68,7 +68,10 @@ it('shows a waiting person the barn without anything private', function () {
     $this->actingAs(User::factory()->waiting()->create())->get('/')
         ->assertOk()
         ->assertSee('data-member="0"', escape: false)
-        ->assertSee('Hoe staat het ermee?')
+        ->assertSee('Wacht op goedkeuring')
+        ->assertDontSee('data-enter', escape: false)
+        ->assertDontSee('data-s="programma"', escape: false)
+        ->assertDontSee('barn/binnen.webp')
         ->assertDontSee('Geheim nieuwtje');
 });
 
@@ -287,4 +290,9 @@ it('gives no role when access was withdrawn before it was their turn', function 
     $user->grantDiscordRole();
 
     Http::assertNothingSent();
+});
+
+it('keeps guests outside the barn and lets members in', function () {
+    $this->get('/')->assertOk()->assertSee('data-login-open', escape: false)->assertDontSee('data-enter', escape: false)->assertDontSee('id="bar"', escape: false);
+    $this->actingAs(User::factory()->create())->get('/')->assertSee('data-enter', escape: false)->assertSee('id="bar"', escape: false);
 });

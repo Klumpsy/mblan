@@ -79,7 +79,7 @@ test('the profile achievement wall renders unlocked and locked states', function
     Livewire::actingAs($user)
         ->test(UserAchievements::class)
         ->assertOk()
-        ->assertSee('Achievements')
+        ->assertSee('achievements behaald')
         ->assertSee('Dorstige smid')   // unlocked (beer 5)
         ->assertSee('Barlegende');     // locked, shown with progress
 });

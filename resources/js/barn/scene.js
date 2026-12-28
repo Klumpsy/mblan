@@ -12,7 +12,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
  * editions: [{key, year, name, scene, a, b, shelf, photos, screen, board}], the
  * active one first. 'scene' picks the scenery in BASE, the rest is its content.
  */
-export function startBarn({holder,snap,flash,spots,editions,onSpot,onMode,onMove}){
+export function startBarn({holder,snap,flash,spots,editions,onSpot,onMode,onMove,canEnter=true}){
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const FIRST=editions[0].key;let lit=null;
 const R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -351,7 +351,7 @@ function dissolve(ms,change){if(still){change();return}wantSnap=()=>{snap.width=
 let paused=false;
 let artiT=0,inside=false,run=null,e01=0,goal=null,panel=0,panelTo=0,yaw=0,yawTo=0,drag=null;
 const cp=new T.Vector3(),cl=new T.Vector3(),ip=new T.Vector3(),il=new T.Vector3(),v3=new T.Vector3();
-const enter=k=>{if(run||inside)return;run='in';e01=0;goal=k||null;yaw=yawTo=0;onMode('enter')};
+const enter=k=>{if(!canEnter||run||inside)return;run='in';e01=0;goal=k||null;yaw=yawTo=0;onMode('enter')};
 const leave=()=>{if(run||!inside)return;run='out';e01=0;goal=null;onMode('exit')};
 const focus=k=>{goal=k&&SPOTS[k]?k:null;yawTo=0};const setPanel=o=>panelTo=o?1:0;
 function swap(i){inside=i;vis();if(i){inner.add(arti);arti.position.set(0,0,10);arti.rotation.y=Math.PI/2;artiT=0;arti.scale.setScalar(.8);home(ip,il);ip.z+=2.6;ipV.set(0,0,-1.6);ilV.set(0,0,0);pan.x=panV.x=0;}else{stage.add(arti);arti.position.set(3.15,0,6.15);arti.rotation.y=-.5;arti.scale.setScalar(.66);sw.x=.3;swV.x=0}onMode(i?'in':'out')}
@@ -400,10 +400,10 @@ function frame(ms){const t=ms/1000,dt=Math.min(.05,t-last);last=t;if(!still)requ
   streaks.forEach(b=>{b.position.x+=b.userData.v*dt;if(b.position.x>95)b.position.x=-95});
   comp.render();if(wantSnap){const f=wantSnap;wantSnap=null;f()}document.body.classList.add('ready')}
 resize();vis();accent(FIRST);R.compileAsync&&(inner.visible=true,R.compile(S,cam),inner.visible=false);drawScreen(FIRST,WORLDS[FIRST].accent);mons.forEach(m=>m.color.set(WORLDS[FIRST].accent).lerp(C('#fff'),.25));
-function prewarm(){inside=true;vis();inner.add(arti);home(ip,il);cam.position.copy(ip);cam.lookAt(il);inner.traverse(o=>{if(o.material)for(const m of[].concat(o.material))for(const k of['map','emissiveMap'])m[k]&&m[k].image&&m[k].image.width&&R.initTexture(m[k])});comp.render();inside=false;stage.add(arti);vis()}prewarm();document.fonts&&document.fonts.ready.then(()=>accent(now));setTimeout(()=>{if(!inside&&!run)prewarm()},2200);
+function prewarm(){inside=true;vis();inner.add(arti);home(ip,il);cam.position.copy(ip);cam.lookAt(il);inner.traverse(o=>{if(o.material)for(const m of[].concat(o.material))for(const k of['map','emissiveMap'])m[k]&&m[k].image&&m[k].image.width&&R.initTexture(m[k])});comp.render();inside=false;stage.add(arti);vis()}canEnter&&prewarm();document.fonts&&document.fonts.ready.then(()=>accent(now));setTimeout(()=>{if(!inside&&!run)canEnter&&prewarm()},2200);
 if(still){const f=()=>frame(4000);f();setInterval(f,120)}else requestAnimationFrame(frame);
 return{setWorld,enter,leave,focus,setPanel,
   pause:v=>paused=v,light:y=>lit=y,
   /* straight inside, for people who know the way */
-  jumpIn(){if(run||inside)return;swap(true);home(ip,il);ipV.set(0,0,0);artiT=9;onMove(true,null)}};
+  jumpIn(){if(!canEnter||run||inside)return;swap(true);home(ip,il);ipV.set(0,0,0);artiT=9;onMove(true,null)}};
 }

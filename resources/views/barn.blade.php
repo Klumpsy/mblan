@@ -7,7 +7,7 @@
     $result = fn ($r, $game) => $game === 'space' ? $r->score.' punten' : $r->catches.'x gepakt'.($r->time_ms ? ', '.TimeScore::format($r->time_ms) : '');
 
     // What the 3D scene needs. For guests the feed already holds no names or photos.
-    $scene = $feeds->map(function ($f) use ($time) {
+    $scene = $feeds->map(function ($f) use ($time, $member) {
         $e = $f['edition'];
         $played = $f['tournaments']->last(fn ($t) => $t['podium']->isNotEmpty());
         $lead = $f['now'] ?? $f['next']->first();
@@ -17,7 +17,7 @@
             'scene' => $f['world']['scene'], 'own' => config("worlds.{$e->slug}") !== null,
             'a' => $f['world']['a'], 'b' => $f['world']['b'],
             'css' => ['--a' => $f['world']['a'], '--b' => $f['world']['b'], '--bg' => $f['world']['bg'], '--ink' => $f['world']['ink'], '--disp' => $f['world']['font'].', sans-serif',
-                '--still' => "url('".asset("images/barn/{$f['world']['scene']}.webp")."')", '--still-in' => "url('".asset('images/barn/binnen.webp')."')"],
+                '--still' => "url('".asset("images/barn/{$f['world']['scene']}.webp")."')", '--still-in' => $member ? "url('".asset('images/barn/binnen.webp')."')" : 'none'],
             'wall' => $e->is_active ? ['Naar de tijdlijn', route('timeline')] : ['Naar de terugblik', route('editions.show', $e)],
             'shelf' => $f['shelf'],
             'photos' => $f['photos']->take(10)->map(fn ($p) => route('photos.thumb', $p))->values(),
@@ -77,8 +77,9 @@
         <h2 id="pt"></h2><div id="pb"></div>
     </div></div></div>
 
+    @if ($member)
     <div id="gal" role="dialog" aria-label="Foto's">
-        <header><h2>Foto's</h2><p id="gt"></p>@if ($member)<a class="add" id="wall"></a>@endif</header>
+        <header><h2>Foto's</h2><p id="gt"></p><a class="add" id="wall"></a></header>
         <button type="button" class="x" id="gx" aria-label="Sluiten">×</button>
         <div class="scroll"><div class="grid" id="grid"></div></div>
         <div id="one"><img alt="" id="big">
@@ -90,6 +91,7 @@
         <button type="button" class="out">Naar buiten</button>
         @foreach ($menu as $key => $label)<button type="button" data-s="{{ $key }}">{{ $label }}</button>@endforeach
     </nav>
+    @endif
 </main>
 
 {{-- ===== texts, one set per edition ===== --}}
@@ -107,21 +109,19 @@
         @elseif ($active && $e->countdownPhase() === 'over')
             <p class="status">Bedankt en tot de volgende</p>
         @endif
-        <button type="button" class="go" data-enter>{{ $active && $e->countdownPhase() !== 'over' ? 'Ik doe mee' : 'Ga naar binnen' }}</button>
+        @if (auth()->check() && ! $member)
+            @if (auth()->user()->hasVerifiedEmail())<a class="go" href="{{ route('approval.wait') }}">Wacht op goedkeuring</a>
+            @else<a class="go" href="{{ route('verification.notice') }}">Bevestig je e-mailadres</a>@endif
+        @else
+            <button type="button" class="go" @if ($member) data-enter @else data-login-open @endif>{{ $active && $e->countdownPhase() !== 'over' ? 'Ik doe mee' : 'Ga naar binnen' }}</button>
+        @endif
     </template>
 
+    @if ($member)
     @foreach ($menu as $key => $label)
-        @continue($key === 'fotos' && $member)
+        @continue($key === 'fotos')
         <template id="p-{{ $e->id }}-{{ $key }}" data-title="{{ $label }}">
-            @if (! $member && ! in_array($key, ['spel']))
-                @auth
-                    <p>Dit zie je zodra de organisatie je aanmelding heeft goedgekeurd.</p>
-                    <a class="go" href="{{ route('approval.wait') }}">Hoe staat het ermee?</a>
-                @else
-                    <p>Dit is voor de mensen van MBLAN. Log in om het te zien.</p>
-                    <button type="button" class="go" data-login-open>Inloggen</button>
-                @endauth
-            @elseif ($key === 'programma')
+            @if ($key === 'programma')
                 @forelse ($f['days'] as $day)
                     <h3>{{ $day['name'] }}</h3>
                     @foreach ($day['items'] as $item)<div class="row"><span>{{ $item->name }}</span><span>{{ $time($item->start) }}</span></div>@endforeach
@@ -180,12 +180,13 @@
             @endif
         </template>
     @endforeach
+    @endif
 @endforeach
 
 @guest
     <template id="p-login" data-title="Welkom in de schuur">
         @if ($errors->any())<p class="err" role="alert">{{ $errors->first() }}</p>@endif
-        <p>Log in met Discord, dan staat alles voor je klaar. Ben je nieuw, dan laat de organisatie je eerst toe.</p>
+        <p>Log in met Discord, dan staat alles voor je klaar. Ben je nieuw, dan moet de organisatie je eerst goedkeuren. Daarna mag je naar binnen.</p>
         <a class="go" href="{{ route('discord.redirect') }}">Inloggen met Discord</a>
         <details @if ($errors->any()) open @endif>
             <summary>Inloggen met e-mail</summary>

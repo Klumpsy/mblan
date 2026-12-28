@@ -524,6 +524,63 @@
 }
 
 /* The maze and the space game keep the look they were played in. */
+/* Profile: the player and the wall with everything they won. */
+.profile-head { display: flex; align-items: center; gap: 1.25rem; }
+.profile-photo {
+    flex: none; width: 6.5rem; height: 6.5rem; object-fit: cover; background: rgb(var(--c-primary-900));
+    clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+}
+.collection { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 0.75rem; }
+.collection i { width: 14px; height: 8px; transform: skewX(-20deg); background: rgb(255 255 255 / 0.12); }
+.tab {
+    padding: 0.6rem 1.1rem; font-weight: 600; color: #c9cee6; background: rgb(24 28 54 / 0.85); transition: background-color .2s, color .2s;
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.tab:hover { color: #fff; background: rgb(38 44 80 / 0.95); }
+.tab[aria-selected="true"] { background: rgb(var(--c-primary-400)); color: #04121a; }
+
+.next-up {
+    display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 1rem 0.75rem 0.75rem;
+    background: linear-gradient(100deg, color-mix(in srgb, var(--g) 26%, #12162e), #12162e 70%);
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+}
+.next-up img { width: 4.5rem; height: 4.5rem; flex: none; }
+.next-up > div { flex: 1; }
+.next-up-bar { margin-top: 0.5rem; height: 6px; background: rgb(255 255 255 / 0.14); transform: skewX(-20deg); }
+.next-up-bar i { display: block; height: 100%; width: var(--p); background: var(--g); }
+
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.4rem, 1fr)); gap: 2rem 1rem; margin-top: 1rem; }
+.prize { text-align: center; }
+/* the object stands in a beam of its own colour, on a round plate */
+.prize-stand { position: relative; display: grid; place-items: center; height: 10rem; margin-bottom: 0.75rem; }
+.prize-stand::before {
+    content: ""; position: absolute; inset: 0 8% 14px; opacity: 0; transition: opacity .35s;
+    background: linear-gradient(to top, color-mix(in srgb, var(--g) 55%, transparent), transparent 92%);
+    clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+}
+.prize-stand::after {
+    content: ""; position: absolute; bottom: 0; width: 84%; height: 28px; border-radius: 50%;
+    background: radial-gradient(closest-side, #2a3058 60%, #1a1f40 100%); box-shadow: 0 5px 0 #0e1229;
+}
+.is-won .prize-stand::before { opacity: .75; }
+.is-won .prize-stand::after { background: radial-gradient(closest-side, color-mix(in srgb, var(--g) 75%, #fff), color-mix(in srgb, var(--g) 60%, #12162e)); box-shadow: 0 5px 0 color-mix(in srgb, var(--g) 30%, #0e1229); }
+.prize-stand img { grid-area: 1 / 1; z-index: 1; width: 8rem; height: 8rem; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.prize-dark { filter: grayscale(1) brightness(.5); }
+.is-won .prize-dark { visibility: hidden; }
+.prize-lit { clip-path: inset(calc(100% - var(--p)) 0 0 0); }
+.is-won .prize-lit { clip-path: none; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .45)); }
+.prize:hover .prize-stand img { transform: translateY(-6px) scale(1.05); }
+.prize:hover .prize-stand::before { opacity: 1; }
+.prize-state { margin-top: 0.4rem; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; color: #c9cee6; }
+.is-won .prize-state { color: color-mix(in srgb, var(--g) 65%, #fff); }
+@media (max-width: 480px) { .profile-photo { width: 5rem; height: 5rem; } } 
+/* on a phone every shelf slides sideways, with the next prize peeking in */
+@media (max-width: 640px) {
+    .shelf { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 8.75rem; gap: 0.75rem; margin-inline: -1rem; padding: 0.5rem 1rem 0.75rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 1rem; scrollbar-width: none; }
+    .prize { scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .prize-stand img { transition: none; } .prize:hover .prize-stand img { transform: none; } }
+
 /* Score chips on top of both games. */
 .hud {
     padding: 0.35rem 0.7rem; line-height: 1.2; font-variant-numeric: tabular-nums;

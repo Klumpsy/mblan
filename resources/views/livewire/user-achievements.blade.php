@@ -1,65 +1,74 @@
-<div class="mx-auto max-w-7xl px-4 sm:px-0">
-    <x-forge.card>
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-                <p class="font-sans font-semibold text-sm text-primary-400">{{ \App\Models\Edition::currentName() }}</p>
-                <h3 class="mt-1 font-display text-2xl font-bold text-white">Achievements</h3>
-                <p class="mt-1 text-xs uppercase tracking-widest text-forge-steel/60">
-                    Verdien ze door dingen te doen op de site en in Discord
-                </p>
+<div>
+    {{-- ===== player ===== --}}
+    <header class="profile-head">
+        <img src="{{ $user->profile_photo_url }}" alt="" class="profile-photo">
+        <div class="min-w-0">
+            <h1 class="truncate font-display text-3xl font-bold text-white sm:text-4xl">{{ $user->name }}</h1>
+            <p class="mt-2 text-forge-steel/80">
+                <b class="font-display text-xl text-primary-300">{{ $unlockedCount }}</b> van de {{ $total }} achievements behaald
+            </p>
+            <div class="collection" aria-hidden="true">
+                @foreach ($cards->sortByDesc('unlocked') as $card)<i @if ($card['unlocked']) style="background: {{ $card['color'] }}" @endif></i>@endforeach
             </div>
-            <span class="font-display text-lg text-primary-300">{{ $unlockedCount }}<span class="text-forge-steel/50">/{{ $total }}</span></span>
         </div>
+    </header>
 
-        @if ($cards->isEmpty())
-            <p class="text-sm text-forge-steel/60">Er zijn nog geen achievements ingesteld.</p>
-        @else
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach ($cards as $card)
-                    @php $a = $card['achievement']; @endphp
-                    <div @class([
-                        'metal-edge clip-corner flex gap-3 p-4 transition',
-                        'opacity-100' => $card['unlocked'],
-                        'opacity-60' => ! $card['unlocked'],
-                    ])>
-                        <div class="relative shrink-0">
-                            <x-cup class="h-11 w-11" style="color: {{ $card['unlocked'] ? ($a->color ?: '#65e59a') : '#7c82a6' }}" />
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="flex items-center gap-2">
-                                <h4 class="truncate font-display text-sm font-bold {{ $card['unlocked'] ? 'text-white' : 'text-forge-steel/70' }}">
-                                    {{ $a->name }}
-                                </h4>
-                                @if ($card['unlocked'])
-                                    <span class="shrink-0 font-sans font-semibold text-sm" style="color: {{ $a->color ?: '#65e59a' }};">behaald</span>
-                                @endif
-                            </div>
-                            @if ($a->description)
-                                <p class="mt-0.5 text-[11px] leading-tight text-forge-steel/60">{{ $a->description }}</p>
-                            @endif
-
-                            @if ($card['unlocked'])
-                                @if ($card['achieved_at'])
-                                    <p class="mt-2 font-sans font-semibold text-sm text-forge-steel/40">
-                                        {{ \Illuminate\Support\Carbon::parse($card['achieved_at'])->translatedFormat('d M Y') }}
-                                    </p>
-                                @endif
-                            @elseif ($a->type === 'manual')
-                                <p class="mt-2 font-sans font-semibold text-sm text-forge-steel/40">Toegekend door een beheerder</p>
-                            @else
-                                <div class="mt-2">
-                                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-forge-black/60">
-                                        <div class="h-full rounded-full bg-primary-500/70" style="width: {{ $card['pct'] }}%;"></div>
-                                    </div>
-                                    <p class="mt-1 font-sans font-semibold text-sm text-forge-steel/50">
-                                        {{ $card['progress'] }} / {{ $card['threshold'] }}
-                                    </p>
-                                </div>
-                            @endif
+    {{-- ===== closest ===== --}}
+    @if ($almost->isNotEmpty())
+        <section class="mt-10" aria-labelledby="almost">
+            <h2 id="almost" class="font-display text-xl font-bold text-white">Bijna binnen</h2>
+            <div class="mt-4 grid gap-3 sm:grid-cols-3">
+                @foreach ($almost as $card)
+                    <div class="next-up" style="--g: {{ $card['color'] }}; --p: {{ $card['pct'] }}%">
+                        <img src="{{ $card['image'] }}" alt="" width="280" height="280">
+                        <div class="min-w-0">
+                            <p class="truncate font-semibold text-white">{{ $card['achievement']->name }}</p>
+                            <p class="text-sm text-forge-steel/80">Nog {{ $card['threshold'] - $card['progress'] }} te gaan</p>
+                            <div class="next-up-bar"><i></i></div>
                         </div>
                     </div>
                 @endforeach
             </div>
-        @endif
-    </x-forge.card>
+        </section>
+    @endif
+
+    {{-- ===== the wall ===== --}}
+    @forelse ($shelves as $name => $items)
+        <section class="mt-12" aria-label="{{ $name }}">
+            <div class="flex items-baseline justify-between gap-4">
+                <h2 class="font-display text-xl font-bold text-white">{{ $name }}</h2>
+                <span class="text-sm tabular-nums text-forge-steel/70">{{ $items->where('unlocked', true)->count() }} van {{ $items->count() }}</span>
+            </div>
+            <ul class="shelf">
+                @foreach ($items as $card)
+                    @php($a = $card['achievement'])
+                    <li @class(['prize', 'is-won' => $card['unlocked']]) style="--g: {{ $card['color'] }}; --p: {{ $card['pct'] }}%">
+                        <div class="prize-stand" aria-hidden="true">
+                            <img src="{{ $card['image'] }}" alt="" width="280" height="280" loading="lazy" class="prize-dark">
+                            <img src="{{ $card['image'] }}" alt="" width="280" height="280" loading="lazy" class="prize-lit">
+                        </div>
+                        <h3 class="font-sans text-[15px] font-bold leading-tight text-white">{{ $a->name }}</h3>
+                        @if ($a->description)<p class="mt-1 text-[13px] leading-snug text-forge-steel/75">{{ $a->description }}</p>@endif
+                        <p class="prize-state">
+                            @if ($card['unlocked'])
+                                {{ $card['achieved_at'] ? \Illuminate\Support\Carbon::parse($card['achieved_at'])->locale('nl')->isoFormat('D MMM YYYY') : 'Behaald' }}
+                            @elseif ($a->type === 'manual')
+                                Krijg je van de organisatie
+                            @else
+                                {{ $card['progress'] }} / {{ $card['threshold'] }}
+                            @endif
+                        </p>
+                        <p class="text-xs text-forge-steel/60">
+                            @if ($card['unlocked'] && $a->owners === 1) Alleen jij hebt deze
+                            @elseif ($a->owners === 0) Nog door niemand behaald
+                            @else {{ $a->owners }} van de {{ $members }} spelers
+                            @endif
+                        </p>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @empty
+        <p class="mt-10 text-forge-steel/70">Er zijn nog geen achievements ingesteld.</p>
+    @endforelse
 </div>

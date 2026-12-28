@@ -27,9 +27,11 @@ Route::get('/auth/discord', [DiscordController::class, 'redirect'])->name('disco
 Route::get('/auth/discord/callback', [DiscordController::class, 'callback'])->name('discord.callback');
 
 // Ingelogd, maar nog niet goedgekeurd door de organisatie.
-Route::get('/wachten', fn () => request()->user()->isApproved()
-    ? redirect()->route('home', ['binnen' => 1])
-    : view('auth.wait-for-approval'))
+Route::get('/wachten', fn () => match (true) {
+    ! request()->user()->hasVerifiedEmail() => redirect()->route('verification.notice'),
+    request()->user()->isApproved() => redirect()->route('home', ['binnen' => 1]),
+    default => view('auth.wait-for-approval'),
+})
     ->middleware('auth')
     ->name('approval.wait');
 

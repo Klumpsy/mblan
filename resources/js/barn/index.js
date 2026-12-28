@@ -5,6 +5,7 @@ const $ = (id) => document.getElementById(id);
 const editions = JSON.parse($('editions').textContent);
 const body = document.body;
 const SEEN = 'mblan.binnen';
+const member = body.dataset.member === '1'; // only approved members get inside
 
 let edition = editions[0];
 let barn = null; // the 3D scene, or the flat stand-in
@@ -63,7 +64,7 @@ function open(spot) {
     $('bar').querySelectorAll('[data-s]').forEach((b) => {
         b.dataset.s === spot ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
     });
-    const wall = spot === 'fotos' && body.dataset.member === '1';
+    const wall = spot === 'fotos';
     barn.setPanel(!wall);
     if (wall) {
         $('panel').classList.remove('on');
@@ -75,11 +76,13 @@ function open(spot) {
 
 function close() {
     current = null;
+    $('panel').classList.remove('on');
+    if (!member) return;
     barn.pause(false);
     barn.light(null);
     barn.focus(null);
     barn.setPanel(false);
-    ['gal', 'one', 'panel'].forEach((id) => $(id).classList.remove('on'));
+    ['gal', 'one'].forEach((id) => $(id).classList.remove('on'));
     $('bar').querySelectorAll('[data-s]').forEach((b) => b.removeAttribute('aria-current'));
 }
 
@@ -139,7 +142,7 @@ document.addEventListener('click', (e) => {
     const t = e.target.closest('button');
     if (!t) return;
     if (t.dataset.y) choose(+t.dataset.y);
-    else if (t.hasAttribute('data-enter')) { $('panel').classList.remove('on'); barn?.enter(); }
+    else if (t.hasAttribute('data-enter')) { $('panel').classList.remove('on'); if (member) barn?.enter(); }
     else if (t.id === 'login' || t.hasAttribute('data-login-open')) login();
     else if (t.id === 'px' || t.id === 'gx') barn ? close() : $('panel').classList.remove('on');
     else if (t.closest('#bar')) {
@@ -153,7 +156,7 @@ document.addEventListener('click', (e) => {
     } else if (t.dataset.i) showPhoto(+t.dataset.i);
 });
 
-$('one').addEventListener('click', (e) => {
+$('one')?.addEventListener('click', (e) => {
     const c = e.target.classList;
     if (c.contains('p')) showPhoto(photo - 1);
     else if (c.contains('n')) showPhoto(photo + 1);
@@ -161,7 +164,7 @@ $('one').addEventListener('click', (e) => {
 });
 
 addEventListener('keydown', (e) => {
-    if ($('one').classList.contains('on')) {
+    if ($('one')?.classList.contains('on')) {
         if (e.key === 'ArrowRight') showPhoto(photo + 1);
         if (e.key === 'ArrowLeft') showPhoto(photo - 1);
         if (e.key === 'Escape') $('one').classList.remove('on');
@@ -192,7 +195,7 @@ async function boot() {
     if (!document.createElement('canvas').getContext('webgl2')) return flatBarn();
     try {
         const { startBarn } = await import('./scene');
-        return startBarn({ holder: $('scene'), snap: $('snap'), flash: $('flash'), spots: $('spots'), editions, onSpot: open, onMode, onMove });
+        return startBarn({ holder: $('scene'), snap: $('snap'), flash: $('flash'), spots: $('spots'), editions, onSpot: open, onMode, onMove, canEnter: member });
     } catch (error) {
         console.error(error);
         $('scene').replaceChildren();
@@ -205,6 +208,8 @@ if (body.dataset.login === '1') login();
 boot().then((b) => {
     barn = b;
     const back = new URLSearchParams(location.search).has('binnen');
-    // Members who have walked in before go straight inside.
-    if (body.dataset.member === '1' && (back || known())) barn.jumpIn();
+    if (!member) return;
+    // The first time you walk in through the door, after that you know the way.
+    if (known()) barn.jumpIn();
+    else if (back) barn.enter();
 });
