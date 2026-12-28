@@ -70,11 +70,11 @@
     @else
         <ol class="relative ml-2 space-y-8 border-l-2 border-primary-500/15 pl-6">
             {{-- Arti runs along the rail while you scroll; dots pulse as she
-                 passes. Decorative only, and its Alpine lives here (not on the
+                 passes, and barks when you click her. its Alpine lives here (not on the
                  <ol>) so a missing bundle can't break the posts. --}}
-            <div x-data="timelineChase()" class="pointer-events-none absolute left-0 top-0 z-20" x-cloak aria-hidden="true">
+            <div x-data="timelineChase()" class="pointer-events-none absolute left-0 top-0 z-20" x-cloak>
                 <div class="absolute w-12 will-change-transform" :style="`top: ${artiY}px; transform: translate(-50%, -50%);`">
-                    <x-arti class="w-full" />
+                    <x-arti class="pointer-events-auto w-full" />
                 </div>
             </div>
 

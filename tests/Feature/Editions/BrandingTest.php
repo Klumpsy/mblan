@@ -15,24 +15,28 @@ it('splits the edition name into wordmark base and accent', function (string $na
     ['WinterLAN', 'WinterLAN', ''],
 ]);
 
-it('shows the active edition in the nav wordmark', function () {
-    $next = Edition::factory()->create(['name' => 'MBLAN27', 'slug' => 'mblan27', 'year' => 2027]);
-    $next->activate();
-
-    // Livewire wraps @if output in [if BLOCK] comment markers, so assert the
-    // base and the accent span separately.
+it('keeps only the way back to the barn and your account in the top bar', function () {
     $this->actingAs(User::factory()->create())->get('/schedule')
         ->assertOk()
-        ->assertSee('MBLAN')
-        ->assertSee('<span class="text-primary-400">27</span>', false);
+        ->assertSee('Terug naar de')
+        ->assertSee(route('profile.show'))
+        ->assertDontSee('Tijdens de LAN')
+        ->assertDontSee('Leaderboard');
 });
 
-it('groups the during-the-LAN pages in a mega menu', function () {
-    $this->actingAs(User::factory()->create())->get('/schedule')
+it('shows achievements and settings in the bar on the profile', function () {
+    $this->actingAs(User::factory()->create())->get('/user/profile')
         ->assertOk()
-        ->assertSee('Tijdens de LAN')
-        ->assertSee(route('news.index'))
-        ->assertSee(route('timeline'))
-        ->assertSee(route('live'))
-        ->assertSee(route('pizza'));
+        ->assertSee('href="#prijzen"', false)
+        ->assertSee('href="#instellingen"', false);
+});
+
+it('can reach every page from inside the barn', function () {
+    Edition::factory()->create(['name' => 'MBLAN27', 'slug' => 'mblan27', 'year' => 2027])->activate();
+
+    $page = $this->actingAs(User::factory()->create())->get('/')->assertOk();
+    foreach (['tournaments', 'news.index', 'live', 'pizza', 'editions.index', 'profile.show'] as $name) {
+        $page->assertSee('href="'.route($name).'"', false);
+    }
+    $page->assertSee(str_replace('/', '\\/', route('timeline')), false);
 });

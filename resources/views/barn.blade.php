@@ -47,9 +47,9 @@
 <main class="hero">
     <div id="scene" aria-hidden="true"></div>
     <canvas id="snap" aria-hidden="true"></canvas>
-    <div id="flash"></div>
     <p class="wait">De schuur gaat open...</p>
     <div id="spots"></div>
+    <button type="button" id="arti" aria-label="Aai Arti"><span class="says" aria-hidden="true">Woef!</span></button>
 
     <div class="top">
         @auth
@@ -129,13 +129,14 @@
                     <p>{{ $active ? 'Het programma volgt.' : 'Van deze editie is nog geen programma ingevoerd.' }}</p>
                 @endforelse
                 @if ($f['days']->isNotEmpty())<a class="go" href="{{ $active ? route('schedule') : $recap }}">Heel het weekend</a>@endif
+                @if ($active)<div class="links"><a href="{{ route('live') }}">Live meekijken</a><a href="{{ config('app.discord_server') }}" target="_blank" rel="noopener">Discord</a></div>@endif
             @elseif ($key === 'toernooien')
                 @forelse ($f['tournaments'] as $t)
                     <div class="row"><span>{{ $t['name'] }}</span><span>{{ $t['concluded'] ? ($t['podium']->first()['name'] ?? 'Afgelopen') : 'Open' }}</span></div>
                 @empty
                     <p>{{ $active ? 'De toernooien worden nog bekendgemaakt.' : 'Van deze editie zijn nog geen toernooien ingevoerd.' }}</p>
                 @endforelse
-                @if ($f['tournaments']->isNotEmpty())<a class="go" href="{{ $active ? route('tournaments') : $recap }}">Alle toernooien</a>@endif
+                @if ($active || $f['tournaments']->isNotEmpty())<a class="go" href="{{ $active ? route('tournaments') : $recap }}">Alle toernooien</a>@endif
             @elseif ($key === 'spel')
                 @if ($e->game)
                     <p>{{ $games[$e->game] ?? '' }}.@unless ($active) De uitslag van toen staat vast, nieuwe rondes komen op een eigen lijst.@endunless</p>
@@ -173,10 +174,11 @@
                         @endforelse
                     </button>
                 @endforeach
+                <a class="go" href="{{ route('editions.index') }}">Terugblik per editie</a>
             @elseif ($key === 'nieuws')
                 @forelse ($f['news'] as $n)<a class="row" href="{{ route('news.show', $n) }}"><span>{{ $n->title }}</span><span>{{ $n->published_at?->format('d-m') }}</span></a>
                 @empty<p>Er hangt nog niets op het prikbord.</p>@endforelse
-                @if ($active && $f['news']->isNotEmpty())<a class="go" href="{{ route('news.index') }}">Alle berichten</a>@endif
+                @if ($active)<a class="go" href="{{ route('news.index') }}">Alle berichten</a>@endif
             @endif
         </template>
     @endforeach

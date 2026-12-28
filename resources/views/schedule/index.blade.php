@@ -20,7 +20,7 @@
 
             <div class="mb-10 flex items-end justify-between gap-6">
                 <x-forge.heading :eyebrow="\App\Models\Edition::currentName()" class="!mb-0">Speelschema</x-forge.heading>
-                <x-arti class="w-20 shrink-0 md:w-28" />
+                <x-arti class="w-14 shrink-0 max-[379px]:hidden sm:w-20 md:w-28" />
             </div>
 
             @if ($schedules->isEmpty())

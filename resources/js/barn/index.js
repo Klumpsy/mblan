@@ -1,3 +1,4 @@
+import { pet } from '../bark';
 import { countdownParts } from '../edition-countdown';
 
 /** The page around the barn: texts, panels, photos. The 3D lives in scene.js. */
@@ -141,7 +142,8 @@ function showPhoto(i) {
 document.addEventListener('click', (e) => {
     const t = e.target.closest('button');
     if (!t) return;
-    if (t.dataset.y) choose(+t.dataset.y);
+    if (t.id === 'arti') { pet(t); barn?.bark(); }
+    else if (t.dataset.y) choose(+t.dataset.y);
     else if (t.hasAttribute('data-enter')) { $('panel').classList.remove('on'); if (member) barn?.enter(); }
     else if (t.id === 'login' || t.hasAttribute('data-login-open')) login();
     else if (t.id === 'px' || t.id === 'gx') barn ? close() : $('panel').classList.remove('on');
@@ -187,7 +189,7 @@ function flatBarn() {
         onMove(inside, null);
     };
     const nothing = () => {};
-    return { flat: true, setWorld: nothing, focus: nothing, setPanel: nothing, pause: nothing, light: nothing, enter: () => go(true), leave: () => go(false), jumpIn: () => go(true) };
+    return { flat: true, setWorld: nothing, focus: nothing, setPanel: nothing, pause: nothing, light: nothing, bark: nothing, enter: () => go(true), leave: () => go(false), jumpIn: () => go(true) };
 }
 
 async function boot() {
@@ -195,7 +197,7 @@ async function boot() {
     if (!document.createElement('canvas').getContext('webgl2')) return flatBarn();
     try {
         const { startBarn } = await import('./scene');
-        return startBarn({ holder: $('scene'), snap: $('snap'), flash: $('flash'), spots: $('spots'), editions, onSpot: open, onMode, onMove, canEnter: member });
+        return startBarn({ holder: $('scene'), snap: $('snap'), dog: $('arti'), spots: $('spots'), editions, onSpot: open, onMode, onMove, canEnter: member });
     } catch (error) {
         console.error(error);
         $('scene').replaceChildren();

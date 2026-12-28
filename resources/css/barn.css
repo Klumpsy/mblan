@@ -4,7 +4,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .hero{position:relative;height:100vh;height:100dvh;overflow:hidden}
 #scene{position:absolute;inset:0;opacity:0;transition:opacity 1.2s}.ready #scene{opacity:1}#scene canvas{display:block}
-.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0009 0,#0000 52%),linear-gradient(0deg,var(--bg) 0,#0000 24%)}
+.hero:after,.hero:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;transition:opacity 1.6s}
+.hero:before{opacity:0;background:linear-gradient(0deg,#120a06e0,#0000 22%)}[data-mode=in] .hero:before{opacity:1}body:not([data-mode=out]) .hero:after{opacity:0}
+.hero:after{background:linear-gradient(90deg,#0009 0,#0000 52%),linear-gradient(0deg,var(--bg) 0,#0000 24%)}
 .copy{position:absolute;z-index:3;left:5vw;top:50%;transform:translateY(-54%);max-width:46vw}
 .copy>*{transition:opacity .35s,transform .6s cubic-bezier(.2,.8,.2,1)}.swap .copy>*{opacity:0;transform:translateY(18px)}
 h1{overflow-wrap:anywhere;font:400 clamp(44px,6.3vw,104px)/1 var(--disp);letter-spacing:-.03em;font-weight:900}
@@ -16,10 +18,7 @@ h1 em{font-style:normal;color:var(--a)}
 .years button{padding:12px 20px;font-weight:600;font-size:18px;border-radius:var(--r);background:#0006;backdrop-filter:blur(10px)}
 .years button[aria-pressed=true]{background:var(--a);color:var(--ink)}
 #snap{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:0;pointer-events:none}
-#flash{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff0d2,#ffb45c 60%,#d9772e);transition:opacity .9s}
-[data-mode=enter] #flash,[data-mode=exit] #flash{transition:none}
 .copy,.years{transition:opacity .4s}body:not([data-mode=out]) .copy,body:not([data-mode=out]) .years{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
-body[data-mode=in] .hero:after{background:linear-gradient(0deg,#120a06e0,#0000 22%)}
 body[data-mode=in] #scene{touch-action:pan-y;cursor:grab}
 #spots,.bar{visibility:hidden;opacity:0;transition:opacity .5s .5s}[data-mode=in] #spots,[data-mode=in] .bar{visibility:visible;opacity:1}
 #spots{position:absolute;inset:0;z-index:3;pointer-events:none}
@@ -66,3 +65,8 @@ details summary{cursor:pointer;margin-top:22px;font-weight:600;color:#c6cae6}det
 /* clip, so focusing a button can never scroll the scene away */
 .hero{overflow:clip}
 #panel .row span:last-child{flex:none;max-width:55%}
+
+/* Arti: an invisible button that follows her, and what she says */
+#arti{position:absolute;left:0;top:0;z-index:3;border-radius:50%;visibility:hidden}#arti.on{visibility:visible}.flat #arti{display:none}
+.says{position:absolute;left:50%;bottom:92%;padding:7px 15px 8px;background:#fff;color:#0b0d1a;font-weight:800;font-size:18px;white-space:nowrap;clip-path:polygon(0 0,100% 0,100% 82%,58% 82%,50% 100%,42% 82%,0 82%);padding-bottom:15px;opacity:0;transform:translate(-50%,10px) scale(.8);transform-origin:50% 100%;transition:opacity .2s,transform .25s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+.woof .says{opacity:1;transform:translate(-50%,0)}

@@ -8,6 +8,12 @@ import barnGame from './maze/barn-game';
 import { editionCountdown } from './edition-countdown';
 import { initSpaceStars, initParallax } from './space-stars';
 import { knockoutImage } from './logo-knockout';
+import { pet } from './bark';
+
+document.addEventListener('click', (e) => {
+    const arti = e.target.closest('[data-arti]');
+    if (arti) pet(arti);
+});
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

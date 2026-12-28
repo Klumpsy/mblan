@@ -1,18 +1,14 @@
 <x-app-layout>
-    <div x-data="{ tab: {{ session('discord') ? "'instellingen'" : "location.hash === '#instellingen' ? 'instellingen' : 'prijzen'" }} }"
+    {{-- The two tabs are in the bar at the top. --}}
+    <div x-data="{ tab: 'prijzen', pick() { this.tab = location.hash === '#instellingen' ? 'instellingen' : 'prijzen'; this.$dispatch('profile-tab', this.tab); scrollTo(0, 0); } }"
+        x-init="@if (session('discord')) history.replaceState(null, '', '#instellingen'); @endif $nextTick(() => pick())"
+        @hashchange.window="pick()"
         class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <div class="mb-10 flex gap-2" role="tablist" aria-label="Profiel">
-            @foreach (['prijzen' => 'Achievements', 'instellingen' => 'Instellingen'] as $key => $label)
-                <button type="button" role="tab" class="tab" :aria-selected="tab === '{{ $key }}'"
-                    @click="tab = '{{ $key }}'; history.replaceState(null, '', '#{{ $key }}')">{{ $label }}</button>
-            @endforeach
-        </div>
-
-        <div x-show="tab === 'prijzen'" role="tabpanel">
+        <div x-show="tab === 'prijzen'">
             @livewire('user-achievements')
         </div>
 
-        <div x-show="tab === 'instellingen'" x-cloak role="tabpanel">
+        <div x-show="tab === 'instellingen'" x-cloak>
             @if (Laravel\Fortify\Features::canUpdateProfileInformation())
                 @livewire('profile.update-profile-information-form')
 

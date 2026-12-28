@@ -89,11 +89,12 @@ test('everyone can see who ordered what in the open round', function () {
         ->assertSee('Kapsalon');
 });
 
-test('the navigation links to the food ordering page', function () {
+test('the barn links to the food ordering page', function () {
+    \App\Models\Edition::factory()->create()->activate();
     $this->actingAs(User::factory()->create(['email_verified_at' => now()]));
 
-    $this->get(route('timeline'))
+    $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Eten')
+        ->assertSee('Kies je pizza')
         ->assertSee(route('pizza'), false);
 });
