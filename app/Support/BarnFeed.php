@@ -83,11 +83,13 @@ class BarnFeed
             'podium' => $tournament->concluded
                 ? $tournament->getLeaderboard()
                     ->whereNotNull('ranking')
-                    ->unique(fn ($row) => $row['team_name'] ?: $row['name'])
+                    // Team names in an individual tournament are only lobbies.
+                    ->map(fn ($row) => ['who' => ($tournament->is_team_based ? $row['team_name'] : null) ?: $row['name']] + $row)
+                    ->unique('who')
                     ->take(4)
                     ->map(fn ($row) => [
                         'place' => $row['ranking'],
-                        'name' => $row['team_name'] ?: $row['name'],
+                        'name' => $row['who'],
                         'score' => match (true) {
                             $row['score'] === null => '',
                             $tournament->isTimeBased() => TimeScore::format((int) $row['score']),

@@ -4,7 +4,7 @@
     $time = fn ($date) => $date?->format('H:i') ?? '';
     $menu = ['programma' => 'Programma', 'toernooien' => 'Toernooien', 'spel' => 'Editiespel', 'fotos' => "Foto's", 'pizza' => 'Pizza', 'ranglijst' => 'Ranglijst', 'prijzen' => 'Prijzenkast', 'nieuws' => 'Nieuws'];
     $games = ['maze' => 'Het doolhof van Arti', 'space' => 'Arti in Space'];
-    $result = fn ($r) => $r->score !== null ? $r->score.' punten' : $r->catches.'x gepakt'.($r->time_ms ? ', '.TimeScore::format($r->time_ms) : '');
+    $result = fn ($r, $game) => $game === 'space' ? $r->score.' punten' : $r->catches.'x gepakt'.($r->time_ms ? ', '.TimeScore::format($r->time_ms) : '');
 
     // What the 3D scene needs. For guests the feed already holds no names or photos.
     $scene = $feeds->map(function ($f) use ($time) {
@@ -135,11 +135,11 @@
                 @if ($e->game)
                     <p>{{ $games[$e->game] ?? '' }}.@unless ($active) De uitslag van toen staat vast, nieuwe rondes komen op een eigen lijst.@endunless</p>
                     @if ($member)
-                        @forelse ($f['results'] as $r)<div class="row"><span>{{ $loop->iteration }}. {{ $r->user?->name }}</span><span>{{ $result($r) }}</span></div>
+                        @forelse ($f['results'] as $r)<div class="row"><span>{{ $loop->iteration }}. {{ $r->user?->name }}</span><span>{{ $result($r, $e->game) }}</span></div>
                         @empty<p>Nog geen scores. De eerste plek ligt voor het oprapen.</p>@endforelse
                         @if ($f['replays']->isNotEmpty())
                             <h3>Later gespeeld</h3>
-                            @foreach ($f['replays'] as $r)<div class="row"><span>{{ $loop->iteration }}. {{ $r->user?->name }}</span><span>{{ $result($r) }}</span></div>@endforeach
+                            @foreach ($f['replays'] as $r)<div class="row"><span>{{ $loop->iteration }}. {{ $r->user?->name }}</span><span>{{ $result($r, $e->game) }}</span></div>@endforeach
                         @endif
                     @endif
                     <a class="go" href="{{ route('spel', $e) }}">Spelen</a>

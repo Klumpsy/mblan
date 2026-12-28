@@ -233,3 +233,13 @@ test('every edition serves its own game', function () {
     $this->get(route('spel', $space))->assertOk()->assertSee('spaceClassic', escape: false);
     $this->get(route('spel', $none))->assertNotFound();
 });
+
+test('a stray space score does not change the maze ranking', function () {
+    $maze = Edition::where('slug', 'mblan26')->sole();
+    $maze->update(['game' => 'maze']);
+    [$fast, $stray] = User::factory()->count(2)->create();
+    seedResult($stray, ['catches' => 2, 'time_ms' => 12000, 'score' => 1120, 'completed' => true]);
+    seedResult($fast, ['catches' => 0, 'time_ms' => 7000, 'completed' => true]);
+
+    expect(GameResult::ranking($maze)->pluck('user_id')->all())->toBe([$fast->id, $stray->id]);
+});

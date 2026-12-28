@@ -44,12 +44,14 @@ class TrophyCabinet
             return null;
         }
 
-        $teams = $winners->pluck('team_name')->filter()->unique();
+        // Individual tournaments can have team names too: those are only lobbies.
+        $teams = $tournament->is_team_based ? $winners->pluck('team_name')->filter()->unique() : collect();
+        $names = $winners->pluck('name')->join(', ', ' en ');
         $score = $winners->first()['score'];
 
         return [
             'title' => $tournament->name,
-            'winner' => ($teams->isNotEmpty() ? $teams : $winners->pluck('name'))->join(', ', ' en '),
+            'winner' => $teams->isNotEmpty() ? $teams->join(', ', ' en ').": {$names}" : $names,
             'result' => $score === null ? null : ($tournament->isTimeBased() ? TimeScore::format((int) $score) : "{$score} punten"),
             'shape' => $teams->isNotEmpty() ? 'glass' : 'cup',
             'tier' => 'gold',

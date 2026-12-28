@@ -20,7 +20,7 @@ class GameResult extends Model
         'time_ms' => 'integer',
     ];
 
-    /** The finished runs of an edition, best first. */
+    /** The finished runs of an edition, best first by the rules of its own game. */
     public static function ranking(Edition $edition): \Illuminate\Database\Eloquent\Builder
     {
         return static::query()
@@ -28,8 +28,10 @@ class GameResult extends Model
             ->join('users', 'users.id', '=', 'game_results.user_id')
             ->forEdition($edition)
             ->where('game_results.completed', true)
-            ->orderByRaw('game_results.score IS NULL')
-            ->orderByDesc('game_results.score')
+            // A stray space score in a maze edition must not outrank anyone.
+            ->when($edition->game !== 'maze', fn ($q) => $q
+                ->orderByRaw('game_results.score IS NULL')
+                ->orderByDesc('game_results.score'))
             ->orderBy('game_results.catches')
             ->orderByRaw('game_results.time_ms IS NULL')
             ->orderBy('game_results.time_ms')

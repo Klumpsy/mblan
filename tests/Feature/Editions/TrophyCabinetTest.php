@@ -54,3 +54,16 @@ test('an admin can add a trophy to an old edition', function () {
 
     expect(cabinet($edition)[0])->toMatchArray(['title' => 'Time attack', 'winner' => 'Dawn', 'shape' => 'star']);
 });
+
+test('lobby names in an individual tournament never replace the winner', function (bool $teamBased, string $winner) {
+    Tournament::query()->update(['concluded' => false]);
+    $cup = Tournament::factory()->create(['edition_id' => Edition::current()->id, 'concluded' => true, 'is_team_based' => $teamBased]);
+    foreach ([['Rik', 1], ['Sophie', $teamBased ? 1 : 2]] as [$name, $rank]) {
+        $cup->usersWithScores()->attach(User::factory()->create(['name' => $name]), ['score' => 9, 'ranking' => $rank, 'team_name' => 'Team 2']);
+    }
+
+    expect(cabinet(Edition::current())[0]['winner'])->toBe($winner);
+})->with([
+    'individual' => [false, 'Rik'],
+    'teams' => [true, 'Team 2: Rik en Sophie'],
+]);

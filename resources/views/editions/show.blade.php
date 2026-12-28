@@ -167,7 +167,7 @@
                                     {{ $result->user->name }}
                                 </span>
                                 <span class="font-pixel text-[9px] uppercase tracking-widest text-forge-steel/70">
-                                    @if ($result->score !== null)
+                                    @if ($edition->game !== 'maze' && $result->score !== null)
                                         {{ $result->score }} punten
                                     @else
                                         {{ $result->catches }}x gepakt

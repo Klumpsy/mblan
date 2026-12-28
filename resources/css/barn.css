@@ -65,3 +65,4 @@ details summary{cursor:pointer;margin-top:22px;font-weight:600;color:#c6cae6}det
 @media(max-height:560px){.copy{top:16px;transform:none}h1{font-size:clamp(32px,9vh,48px)}.line{font-size:16px;margin:8px 0 10px}.cd{margin-bottom:12px}.cd b{font-size:20px}.years{bottom:12px}.go{padding:11px 22px}.bar{padding:8px 14px 10px}.bar button{padding:9px 14px}#panel,#panel.on{top:12px;bottom:auto;max-height:none;transform:none}#panel .body{max-height:calc(100dvh - 90px)}}
 /* clip, so focusing a button can never scroll the scene away */
 .hero{overflow:clip}
+#panel .row span:last-child{flex:none;max-width:55%}
