@@ -7,6 +7,7 @@ use App\Filament\Resources\UserResource\RelationManagers;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
+use Filament\Notifications\Notification;
 use Filament\Forms;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Select;
@@ -30,7 +31,7 @@ class UserResource extends Resource
     /** How many people are waiting, next to the menu item. */
     public static function getNavigationBadge(): ?string
     {
-        return (string) (User::waiting()->count() ?: '');
+        return (string) (User::waiting()->whereNotNull('email_verified_at')->count() ?: '');
     }
 
     public static function getNavigationBadgeColor(): string|array|null
@@ -112,7 +113,7 @@ class UserResource extends Resource
                     ->icon('heroicon-o-check')
                     ->color('success')
                     ->button()
-                    ->visible(fn (User $record) => ! $record->isApproved())
+                    ->visible(fn (User $record) => ! $record->isApproved() && $record->hasVerifiedEmail())
                     ->action(fn (User $record) => $record->approve())
                     ->successNotificationTitle('Toegelaten')
                     ->after(fn (Action $action) => $action->success()),
@@ -128,7 +129,16 @@ class UserResource extends Resource
                     ->requiresConfirmation()
                     ->modalDescription('Deze persoon komt er niet meer in tot je opnieuw goedkeurt. Scores en foto\'s blijven bewaard.')
                     ->visible(fn (User $record) => $record->isApproved() && ! $record->isAdmin())
-                    ->action(fn (User $record) => $record->revokeApproval()),
+                    ->action(function (User $record) {
+                        if (! $record->revokeApproval()) {
+                            Notification::make()
+                                ->title('Van de site af, maar niet van Discord')
+                                ->body('De Discord-rol kon niet worden weggehaald. Doe dat zelf in Discord.')
+                                ->danger()
+                                ->persistent()
+                                ->send();
+                        }
+                    }),
                 \Filament\Actions\EditAction::make(),
             ])
             ->bulkActions([

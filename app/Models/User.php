@@ -214,7 +214,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 
     public function approve(): void
     {
-        if ($this->isApproved()) {
+        // Without a confirmed address nobody knows who is being let in.
+        if ($this->isApproved() || ! $this->hasVerifiedEmail()) {
             return;
         }
 
@@ -228,9 +229,12 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         }
     }
 
-    public function revokeApproval(): void
+    /** The site closes at once; false means the Discord role is still there. */
+    public function revokeApproval(): bool
     {
         $this->forceFill(['approved_at' => null])->save();
+
+        return ! $this->discord_id || app(DiscordApiService::class)->removeMemberRole($this->discord_id);
     }
 
     /** Called once the account is complete, so admins only hear about real requests. */

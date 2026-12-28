@@ -24,7 +24,7 @@ class ListUsers extends ListRecords
     {
         return [
             'wachten' => Tab::make('Wacht op goedkeuring')
-                ->badge(User::waiting()->count())
+                ->badge(UserResource::getNavigationBadge())
                 ->badgeColor('warning')
                 ->modifyQueryUsing(fn (Builder $query) => $query->waiting()),
             'binnen' => Tab::make('Toegelaten')

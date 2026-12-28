@@ -123,6 +123,30 @@ class DiscordApiService
     }
 
     /**
+     * Take the MBLAN member role away again. True when the person does not have
+     * it afterwards, false when Discord could not be reached or refused.
+     */
+    public function removeMemberRole(string $discordUserId): bool
+    {
+        $roleId = config('discord.member_role_id');
+
+        if (! $this->enabled() || empty($roleId) || empty($discordUserId)) {
+            return true; // roles are not managed from here
+        }
+
+        try {
+            $response = $this->client()
+                ->delete(self::BASE."/guilds/{$this->guildId}/members/{$discordUserId}/roles/{$roleId}");
+
+            return $response->successful() || $response->status() === 404;
+        } catch (\Throwable $e) {
+            Log::warning('Discord role removal error: '.$e->getMessage());
+
+            return false;
+        }
+    }
+
+    /**
      * Post a message to a channel as the bot, optionally with components (buttons).
      *
      * @param  array<int, mixed>  $components

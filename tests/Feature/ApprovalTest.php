@@ -10,6 +10,7 @@ use App\Notifications\ApprovalRequested;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
@@ -147,3 +148,22 @@ it('writes both mails without mark-up from a stranger', function () {
     expect($html)->not->toContain('slecht.example')->toContain('/admin/users')
         ->and((new AccountApproved)->toMail($applicant)->subject)->toContain('Je mag naar binnen');
 });
+
+it('cannot approve an account whose e-mail is not confirmed', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']));
+    $user = User::factory()->unverified()->waiting()->create();
+
+    Livewire\Livewire::test(ListUsers::class)->assertTableActionHidden('approve', $user)->assertTableActionVisible('reject', $user);
+    $user->approve();
+
+    expect($user->fresh()->approved_at)->toBeNull();
+});
+
+it('takes the Discord role away when access is withdrawn, also when Discord is down', function (int $status, bool $removed) {
+    config(['discord.bot_token' => 'x', 'discord.guild_id' => '1', 'discord.member_role_id' => '2']);
+    Http::fake(['discord.com/*' => Http::response('', $status)]);
+    $user = User::factory()->create(['discord_id' => '77']);
+
+    expect($user->revokeApproval())->toBe($removed)->and($user->fresh()->isApproved())->toBeFalse();
+    Http::assertSent(fn ($r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/guilds/1/members/77/roles/2'));
+})->with([[204, true], [404, true], [500, false]]);
