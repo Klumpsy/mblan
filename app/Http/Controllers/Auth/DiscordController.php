@@ -150,7 +150,7 @@ class DiscordController extends Controller
         }
 
         // Grant the MBLAN member role on the Discord server (no-op if not configured).
-        app(DiscordApiService::class)->addMemberRole($discordId);
+        $user->grantDiscordRole();
 
         return redirect()->intended(RouteServiceProvider::HOME);
     }

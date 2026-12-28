@@ -223,7 +223,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $this->forceFill(['approved_at' => now()])->save();
 
         // Discord or the mail server being down must not undo the approval.
-        rescue(fn () => $this->discord_id && app(DiscordApiService::class)->addMemberRole($this->discord_id));
+        $this->grantDiscordRole();
 
         if (! str_ends_with($this->email, '@discord.local')) {
             rescue(fn () => $this->notify(new AccountApproved));
@@ -236,6 +236,20 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         // Closing the site never waits for anything.
         $this->forceFill(['approved_at' => null])->save();
 
+        return $this->dropDiscordRole();
+    }
+
+    /** Only for people who are let in, judged at the moment it is their turn. */
+    public function grantDiscordRole(): void
+    {
+        rescue(fn () => $this->oneDiscordChangeAtATime(
+            fn () => $this->isApproved() && $this->discord_id && app(DiscordApiService::class)->addMemberRole($this->discord_id)
+        ));
+    }
+
+    /** False when the role may still be there. */
+    public function dropDiscordRole(): bool
+    {
         return rescue(fn () => $this->oneDiscordChangeAtATime(
             fn () => ! $this->discord_id || app(DiscordApiService::class)->removeMemberRole($this->discord_id)
         ), false);

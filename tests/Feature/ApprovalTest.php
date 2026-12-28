@@ -1,6 +1,8 @@
 <?php
 
+use App\Actions\Jetstream\DeleteUser;
 use App\Filament\Resources\UserResource\Pages\CreateUser;
+use App\Filament\Resources\UserResource\Pages\EditUser;
 use App\Filament\Resources\UserResource\Pages\ListUsers;
 use App\Models\Edition;
 use App\Models\News;
@@ -220,5 +222,40 @@ it('gives no role to someone whose access was withdrawn while they were linking'
     $this->get(route('discord.callback'))->assertSessionHas('discord', 'Je hebt geen toegang meer.');
 
     expect($user->fresh()->discord_id)->toBeNull();
+    Http::assertNothingSent();
+});
+
+it('takes the Discord role away with the account, on every way to delete it', function (string $way) {
+    config(['discord.bot_token' => 'x', 'discord.guild_id' => '1', 'discord.member_role_id' => '2']);
+    Http::fake(['discord.com/*' => Http::response('', 204)]);
+    $user = User::factory()->create(['discord_id' => '123456789012345678']);
+    $this->actingAs(User::factory()->create(['role' => 'admin']));
+
+    match ($way) {
+        'edit page' => Livewire\Livewire::test(EditUser::class, ['record' => $user->id])->callAction('delete'),
+        'bulk' => Livewire\Livewire::test(ListUsers::class)->set('activeTab', 'binnen')->callTableBulkAction('delete', [$user]),
+        'own profile' => app(DeleteUser::class)->delete($user),
+    };
+
+    expect($user->fresh())->toBeNull();
+    Http::assertSent(fn ($r) => $r->method() === 'DELETE' && str_contains($r->url(), '/123456789012345678/'));
+})->with(['edit page', 'bulk', 'own profile']);
+
+it('still deletes the account when Discord is down', function () {
+    config(['discord.bot_token' => 'x', 'discord.guild_id' => '1', 'discord.member_role_id' => '2']);
+    Http::fake(['discord.com/*' => Http::response('', 500)]);
+    $user = User::factory()->create(['discord_id' => '123456789012345678']);
+    $user->delete();
+
+    expect($user->fresh())->toBeNull();
+});
+
+it('gives no role when access was withdrawn before it was their turn', function () {
+    config(['discord.bot_token' => 'x', 'discord.guild_id' => '1', 'discord.member_role_id' => '2']);
+    Http::fake();
+    $user = User::factory()->create(['discord_id' => '123456789012345678']);
+    User::whereKey($user->id)->update(['approved_at' => null]);
+    $user->grantDiscordRole();
+
     Http::assertNothingSent();
 });
