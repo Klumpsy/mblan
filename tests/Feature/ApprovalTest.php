@@ -207,3 +207,18 @@ it('does not link a Discord that belongs to someone else', function () {
     expect($user->fresh()->discord_id)->toBeNull();
     $this->assertAuthenticatedAs($user);
 });
+
+it('gives no role to someone whose access was withdrawn while they were linking', function () {
+    config(['discord.bot_token' => 'x', 'discord.guild_id' => '1', 'discord.member_role_id' => '2']);
+    Http::fake(['discord.com/*' => Http::response('', 204)]);
+    $user = User::factory()->create(['discord_id' => null]);
+    comesInWithDiscord('223456789012345678', 'x@example.org');
+
+    // The request already loaded this person as approved; the database moved on.
+    $this->actingAs($user);
+    User::whereKey($user->id)->update(['approved_at' => null]);
+    $this->get(route('discord.callback'))->assertSessionHas('discord', 'Je hebt geen toegang meer.');
+
+    expect($user->fresh()->discord_id)->toBeNull();
+    Http::assertNothingSent();
+});

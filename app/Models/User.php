@@ -11,6 +11,7 @@ use App\Notifications\AccountApproved;
 use App\Notifications\ApprovalRequested;
 use App\Services\DiscordApiService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -232,9 +233,26 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     /** The site closes at once; false means the Discord role is still there. */
     public function revokeApproval(): bool
     {
+        // Closing the site never waits for anything.
         $this->forceFill(['approved_at' => null])->save();
 
-        return ! $this->discord_id || app(DiscordApiService::class)->removeMemberRole($this->discord_id);
+        return rescue(fn () => $this->oneDiscordChangeAtATime(
+            fn () => ! $this->discord_id || app(DiscordApiService::class)->removeMemberRole($this->discord_id)
+        ), false);
+    }
+
+    /**
+     * Linking another Discord and withdrawing access both move the member role.
+     * Run together they could leave it with someone who is out, so they queue up
+     * here and each starts from what the database says at that moment.
+     */
+    public function oneDiscordChangeAtATime(callable $change): mixed
+    {
+        return Cache::lock("discord-link:{$this->id}", 60)->block(10, function () use ($change) {
+            $this->refresh();
+
+            return $change();
+        });
     }
 
     /** Called once the account is complete, so admins only hear about real requests. */

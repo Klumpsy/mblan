@@ -38,6 +38,10 @@ class DiscordController extends Controller
     {
         $discord = app(DiscordApiService::class);
 
+        if (! $user->isApproved() || ! $user->hasVerifiedEmail()) {
+            return 'Je hebt geen toegang meer.';
+        }
+
         if (User::where('discord_id', $discordId)->whereKeyNot($user->id)->exists()) {
             return 'Deze Discord hoort al bij een ander account.';
         }
@@ -74,7 +78,10 @@ class DiscordController extends Controller
 
         // Already inside: this is someone linking their Discord on the profile.
         if (Auth::user()?->isApproved() && Auth::user()->hasVerifiedEmail()) {
-            return redirect()->route('profile.show')->with('discord', $this->link(Auth::user(), $discordId));
+            return redirect()->route('profile.show')->with('discord', rescue(
+                fn () => Auth::user()->oneDiscordChangeAtATime(fn () => $this->link(Auth::user(), $discordId)),
+                'Koppelen is niet gelukt. Probeer het later opnieuw.',
+            ));
         }
 
         $email = $discordUser->getEmail();
