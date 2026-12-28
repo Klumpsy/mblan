@@ -6,6 +6,8 @@
 
         <x-validation-errors class="mb-4" />
 
+        <p class="mb-4 text-sm text-forge-steel/80">Na je aanmelding bekijkt de organisatie wie je bent. Daarna kun je naar binnen.</p>
+
         <form method="POST" action="{{ route('register') }}">
             @csrf
 

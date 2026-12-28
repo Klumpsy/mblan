@@ -114,8 +114,13 @@
         @continue($key === 'fotos' && $member)
         <template id="p-{{ $e->id }}-{{ $key }}" data-title="{{ $label }}">
             @if (! $member && ! in_array($key, ['spel']))
-                <p>Dit is voor de mensen van MBLAN. Log in om het te zien.</p>
-                <button type="button" class="go" data-login-open>Inloggen</button>
+                @auth
+                    <p>Dit zie je zodra de organisatie je aanmelding heeft goedgekeurd.</p>
+                    <a class="go" href="{{ route('approval.wait') }}">Hoe staat het ermee?</a>
+                @else
+                    <p>Dit is voor de mensen van MBLAN. Log in om het te zien.</p>
+                    <button type="button" class="go" data-login-open>Inloggen</button>
+                @endauth
             @elseif ($key === 'programma')
                 @forelse ($f['days'] as $day)
                     <h3>{{ $day['name'] }}</h3>
@@ -180,7 +185,7 @@
 @guest
     <template id="p-login" data-title="Welkom in de schuur">
         @if ($errors->any())<p class="err" role="alert">{{ $errors->first() }}</p>@endif
-        <p>Log in met Discord, dan staat alles voor je klaar.</p>
+        <p>Log in met Discord, dan staat alles voor je klaar. Ben je nieuw, dan laat de organisatie je eerst toe.</p>
         <a class="go" href="{{ route('discord.redirect') }}">Inloggen met Discord</a>
         <details @if ($errors->any()) open @endif>
             <summary>Inloggen met e-mail</summary>

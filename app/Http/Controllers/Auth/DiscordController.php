@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use App\Services\DiscordApiService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
@@ -71,7 +72,17 @@ class DiscordController extends Controller
             $user = $candidate;
         }
 
+        $completed = false; // true when this login turned it into a real request
+
         if ($user) {
+            // Nobody ever proved to own this e-mail, so whoever chose the
+            // password may be someone else. Shut that way in before linking.
+            if (! $user->discord_id && ! $user->hasVerifiedEmail()) {
+                $user->forceFill(['password' => bcrypt(Str::random(40)), 'remember_token' => null]);
+                DB::table('sessions')->where('user_id', $user->id)->delete();
+                $completed = true;
+            }
+
             $user->forceFill([
                 'discord_id' => $discordId,
                 'email_verified_at' => $user->email_verified_at ?? now(),
@@ -90,9 +101,18 @@ class DiscordController extends Controller
                 'email_verified_at' => now(),
             ]);
             $user->save();
+            $completed = true;
+        }
+
+        if ($completed) {
+            $user->askForApproval();
         }
 
         Auth::login($user, remember: true);
+
+        if (! $user->isApproved()) {
+            return redirect()->route('approval.wait');
+        }
 
         // Grant the MBLAN member role on the Discord server (no-op if not configured).
         app(DiscordApiService::class)->addMemberRole($discordId);

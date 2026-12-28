@@ -24,6 +24,7 @@ class UserFactory extends Factory
             'name' => fake()->name,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
+            'approved_at' => now(),
             'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
@@ -43,6 +44,12 @@ class UserFactory extends Factory
                 'email_verified_at' => null,
             ];
         });
+    }
+
+    /** Signed up, but not let in by an admin yet. */
+    public function waiting(): static
+    {
+        return $this->state(['approved_at' => null]);
     }
 
     /**

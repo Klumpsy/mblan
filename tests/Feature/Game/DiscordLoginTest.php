@@ -44,7 +44,7 @@ test('the redirect route sends the user to Discord', function () {
 test('a new Discord user is created, verified and logged in', function () {
     fakeDiscordUser('discord-123', 'nieuw@discord.test', 'ArtiJager');
 
-    $this->get(route('discord.callback'))->assertRedirect(route('schedule'));
+    $this->get(route('discord.callback'))->assertRedirect(route('approval.wait'));
 
     $user = User::where('discord_id', 'discord-123')->first();
     expect($user)->not->toBeNull();

@@ -5,6 +5,8 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\UserResource\Pages;
 use App\Filament\Resources\UserResource\RelationManagers;
 use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Forms;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Select;
@@ -24,6 +26,17 @@ class UserResource extends Resource
     protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-user-circle';
 
     protected static string | \UnitEnum | null $navigationGroup = 'Beheer';
+
+    /** How many people are waiting, next to the menu item. */
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) (User::waiting()->count() ?: '');
+    }
+
+    public static function getNavigationBadgeColor(): string|array|null
+    {
+        return 'warning';
+    }
 
     public static function form(Schema $form): Schema
     {
@@ -68,8 +81,23 @@ class UserResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('name'),
-                TextColumn::make('email'),
+                TextColumn::make('name')
+                    ->label('Naam')
+                    ->limit(30)
+                    ->tooltip(fn (User $record) => $record->name)
+                    ->searchable(),
+                TextColumn::make('email')
+                    ->label('E-mail')
+                    ->description(fn (User $record) => $record->hasVerifiedEmail() ? null : 'Nog niet bevestigd')
+                    ->searchable(),
+                TextColumn::make('discord_id')
+                    ->label('Discord')
+                    ->formatStateUsing(fn () => 'Gekoppeld')
+                    ->placeholder('Nee'),
+                TextColumn::make('created_at')
+                    ->label('Aangemeld op')
+                    ->dateTime('d-m-Y H:i')
+                    ->sortable(),
                 TextColumn::make("role"),
                 TextColumn::make('beer_count')
                     ->label('Biertjes')
@@ -79,6 +107,28 @@ class UserResource extends Resource
                 //
             ])
             ->actions([
+                Action::make('approve')
+                    ->label('Goedkeuren')
+                    ->icon('heroicon-o-check')
+                    ->color('success')
+                    ->button()
+                    ->visible(fn (User $record) => ! $record->isApproved())
+                    ->action(fn (User $record) => $record->approve())
+                    ->successNotificationTitle('Toegelaten')
+                    ->after(fn (Action $action) => $action->success()),
+                DeleteAction::make('reject')
+                    ->label('Afwijzen')
+                    ->visible(fn (User $record) => ! $record->isApproved())
+                    ->modalHeading('Aanmelding afwijzen')
+                    ->modalDescription('Het account wordt verwijderd.'),
+                Action::make('revoke')
+                    ->label('Toegang intrekken')
+                    ->icon('heroicon-o-no-symbol')
+                    ->color('gray')
+                    ->requiresConfirmation()
+                    ->modalDescription('Deze persoon komt er niet meer in tot je opnieuw goedkeurt. Scores en foto\'s blijven bewaard.')
+                    ->visible(fn (User $record) => $record->isApproved() && ! $record->isAdmin())
+                    ->action(fn (User $record) => $record->revokeApproval()),
                 \Filament\Actions\EditAction::make(),
             ])
             ->bulkActions([

@@ -27,8 +27,8 @@ class PartyPulseWidget extends StatsOverviewWidget
         $coming = collect($rsvps)->where('status', 'yes')->count();
 
         return [
-            Stat::make('Spelers', User::count())
-                ->description('Geregistreerde accounts')
+            Stat::make('Spelers', User::approved()->count())
+                ->description('Toegelaten accounts')
                 ->color('success'),
 
             Stat::make('Komt (Discord)', $coming)

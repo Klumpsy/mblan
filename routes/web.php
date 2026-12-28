@@ -26,6 +26,13 @@ Route::get('/spel/{edition:slug?}', \App\Http\Controllers\EditionGameController:
 Route::get('/auth/discord', [DiscordController::class, 'redirect'])->name('discord.redirect');
 Route::get('/auth/discord/callback', [DiscordController::class, 'callback'])->name('discord.callback');
 
+// Ingelogd, maar nog niet goedgekeurd door de organisatie.
+Route::get('/wachten', fn () => request()->user()->isApproved()
+    ? redirect()->route('home', ['binnen' => 1])
+    : view('auth.wait-for-approval'))
+    ->middleware('auth')
+    ->name('approval.wait');
+
 // Discord interaction callback (slash commands + RSVP buttons). Public, but
 // every request is authenticated by its Ed25519 signature via middleware.
 Route::post('/discord/interactions', [DiscordInteractionController::class, 'handle'])

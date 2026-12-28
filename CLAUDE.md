@@ -91,3 +91,9 @@ Never change the rules of a game: old scores have to stay comparable.
   This caught the HEIC bug that unit tests missed — always verify uploads/JS UI
   in a real browser, and screenshot. Use `$CLAUDE_JOB_DIR/tmp` for scratch.
 - Commit small, push to `master` when asked.
+
+## Who gets in
+
+New accounts (Discord or e-mail) wait until an admin approves them under Users
+in `/admin`. `App\Http\Middleware\EnsureApproved` closes every web route to them
+except its short list of public ones; only add a route there if guests may see it.

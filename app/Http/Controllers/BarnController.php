@@ -12,7 +12,7 @@ class BarnController extends Controller
 {
     public function __invoke(Request $request, BarnFeed $feed): View
     {
-        $member = $request->user()?->hasVerifiedEmail() ?? false;
+        $member = $request->user()?->hasVerifiedEmail() && $request->user()->isApproved();
 
         // Logging in from here brings you back into the barn, unless you were
         // already on your way to another page.

@@ -1,0 +1,149 @@
+<?php
+
+use App\Filament\Resources\UserResource\Pages\CreateUser;
+use App\Filament\Resources\UserResource\Pages\ListUsers;
+use App\Models\Edition;
+use App\Models\News;
+use App\Models\User;
+use App\Notifications\AccountApproved;
+use App\Notifications\ApprovalRequested;
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
+
+uses(RefreshDatabase::class);
+
+beforeEach(fn () => Notification::fake());
+
+function comesInWithDiscord(string $id, string $email): void
+{
+    $person = (new SocialiteUser)->map(['id' => $id, 'nickname' => 'Vreemde', 'name' => 'Vreemde', 'email' => $email]);
+    $person->user = ['verified' => true];
+    $provider = Mockery::mock('Laravel\Socialite\Two\AbstractProvider');
+    $provider->shouldReceive('redirectUrl')->andReturnSelf();
+    $provider->shouldReceive('user')->andReturn($person);
+    Socialite::shouldReceive('driver')->with('discord')->andReturn($provider);
+}
+
+it('closes every member page for someone who is not approved', function () {
+    $user = User::factory()->waiting()->create();
+    $open = ['home', 'spel', 'approval.wait', 'logout'];
+
+    $closed = collect(Route::getRoutes())->filter(fn ($route) => in_array('GET', $route->methods())
+        && in_array('web', $route->gatherMiddleware())
+        && ! str_contains($route->uri(), '{')
+        && ! in_array($route->getName(), $open)
+        && ! str_starts_with((string) $route->getName(), 'verification.')
+        && ! str_starts_with((string) $route->getName(), 'discord.'));
+
+    expect($closed->count())->toBeGreaterThan(10);
+
+    foreach ($closed as $route) {
+        $this->actingAs($user)->get($route->uri())->assertRedirect(route('approval.wait'));
+    }
+});
+
+it('does not let a waiting person post, use forms or enter the admin', function () {
+    $user = User::factory()->waiting()->create();
+
+    $this->actingAs($user)->postJson(route('game.sync'), ['score' => 10, 'completed' => true])->assertForbidden();
+    $this->actingAs($user)->withHeader('X-Livewire', '1')->post(route('default-livewire.update'))->assertForbidden();
+    $this->flushHeaders()->actingAs($user)->put('/user/profile-information', ['name' => 'X', 'email' => $user->email, 'discord_id' => '1'])->assertRedirect(route('approval.wait'));
+    $this->actingAs($user)->get('/admin')->assertForbidden();
+});
+
+it('shows a waiting person the barn without anything private', function () {
+    $known = User::factory()->create(['name' => 'Bekende Speler']);
+    News::factory()->create(['title' => 'Geheim nieuwtje', 'author_id' => $known->id, 'edition_id' => Edition::current()->id]);
+
+    $this->actingAs(User::factory()->waiting()->create())->get('/')
+        ->assertOk()
+        ->assertSee('data-member="0"', escape: false)
+        ->assertSee('Hoe staat het ermee?')
+        ->assertDontSee('Geheim nieuwtje');
+});
+
+it('makes a new Discord account wait and tells the admins', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $member = User::factory()->create();
+    comesInWithDiscord('vreemd-1', 'vreemd@example.org');
+
+    $this->get(route('discord.callback'))->assertRedirect(route('approval.wait'));
+
+    $new = User::where('discord_id', 'vreemd-1')->firstOrFail();
+    expect($new->isApproved())->toBeFalse();
+    Notification::assertSentTo($admin, ApprovalRequested::class);
+    Notification::assertNotSentTo($member, ApprovalRequested::class);
+
+    $this->get(route('approval.wait'))->assertOk()->assertSee('Nog even wachten');
+    $this->get(route('schedule'))->assertRedirect(route('approval.wait'));
+});
+
+it('asks for the e-mail first and for approval after that', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->post('/register', ['name' => 'Nieuw', 'email' => 'nieuw@example.org', 'password' => 'wachtwoord123', 'password_confirmation' => 'wachtwoord123', 'approved_at' => now(), 'role' => 'admin']);
+    $new = User::where('email', 'nieuw@example.org')->firstOrFail();
+
+    expect($new->isApproved())->toBeFalse();
+    $this->get(route('schedule'))->assertRedirect(route('verification.notice'));
+    Notification::assertNotSentTo($admin, ApprovalRequested::class);
+
+    $new->markEmailAsVerified();
+    event(new Verified($new));
+
+    Notification::assertSentTo($admin, ApprovalRequested::class);
+    $this->actingAs($new->fresh())->get(route('schedule'))->assertRedirect(route('approval.wait'));
+});
+
+it('takes away a password that someone else may have chosen when Discord proves the e-mail', function () {
+    $claimed = User::factory()->unverified()->waiting()->create(['email' => 'echt@example.org', 'password' => Hash::make('van-de-indringer')]);
+    comesInWithDiscord('echt-1', 'echt@example.org');
+
+    $this->get(route('discord.callback'))->assertRedirect(route('approval.wait'));
+
+    expect(Hash::check('van-de-indringer', $claimed->fresh()->password))->toBeFalse();
+});
+
+it('lets an admin approve, reject and revoke in the backend', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']));
+    [$good, $bad] = User::factory()->waiting()->count(2)->create();
+    $member = User::factory()->create();
+
+    Livewire\Livewire::test(ListUsers::class)
+        ->assertCanSeeTableRecords([$good, $bad])
+        ->assertCanNotSeeTableRecords([$member])
+        ->callTableAction('approve', $good)
+        ->callTableAction('reject', $bad);
+
+    expect($good->fresh()->isApproved())->toBeTrue()->and($bad->fresh())->toBeNull();
+    Notification::assertSentToTimes($good, AccountApproved::class, 1);
+
+    Livewire\Livewire::test(ListUsers::class)->set('activeTab', 'binnen')->callTableAction('revoke', $member);
+    expect($member->fresh()->isApproved())->toBeFalse();
+
+    $this->actingAs($good->fresh())->get(route('schedule'))->assertOk();
+    $this->actingAs($member->fresh())->get(route('schedule'))->assertRedirect(route('approval.wait'));
+});
+
+it('approves accounts that an admin makes', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']));
+
+    Livewire\Livewire::test(CreateUser::class)
+        ->fillForm(['name' => 'Vriend', 'email' => 'vriend@example.org', 'password' => 'wachtwoord123', 'role' => 'user', 'beer_count' => 0])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(User::where('email', 'vriend@example.org')->first()->isApproved())->toBeTrue();
+});
+
+it('writes both mails without mark-up from a stranger', function () {
+    $applicant = User::factory()->waiting()->create(['name' => '[Klik](https://slecht.example) <b>x</b>']);
+    $html = (string) (new ApprovalRequested($applicant))->toMail($applicant)->render();
+
+    expect($html)->not->toContain('slecht.example')->toContain('/admin/users')
+        ->and((new AccountApproved)->toMail($applicant)->subject)->toContain('Je mag naar binnen');
+});

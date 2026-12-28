@@ -218,12 +218,12 @@ class DiscordInteractionController extends Controller
     private function handleBeer(Request $request): JsonResponse
     {
         $discordId = $request->input('member.user.id') ?? $request->input('user.id');
-        $user = $discordId ? User::where('discord_id', $discordId)->first() : null;
+        $user = $discordId ? User::approved()->where('discord_id', $discordId)->first() : null;
 
         if (! $user) {
             return $this->reply([
                 'title' => 'Nog geen account gekoppeld',
-                'description' => 'Koppel eerst je Discord aan je MBLAN-account op de site, dan tel ik je biertjes mee.',
+                'description' => 'Koppel eerst je Discord aan je MBLAN-account op de site en wacht op goedkeuring, dan tel ik je biertjes mee.',
             ], true);
         }
 
@@ -249,12 +249,12 @@ class DiscordInteractionController extends Controller
     private function handleWine(Request $request): JsonResponse
     {
         $discordId = $request->input('member.user.id') ?? $request->input('user.id');
-        $user = $discordId ? User::where('discord_id', $discordId)->first() : null;
+        $user = $discordId ? User::approved()->where('discord_id', $discordId)->first() : null;
 
         if (! $user) {
             return $this->reply([
                 'title' => 'Nog geen account gekoppeld',
-                'description' => 'Koppel eerst je Discord aan je MBLAN-account op de site, dan tel ik je wijntjes mee.',
+                'description' => 'Koppel eerst je Discord aan je MBLAN-account op de site en wacht op goedkeuring, dan tel ik je wijntjes mee.',
             ], true);
         }
 

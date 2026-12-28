@@ -7,6 +7,11 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use App\Notifications\AccountApproved;
+use App\Notifications\ApprovalRequested;
+use App\Services\DiscordApiService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -79,6 +84,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
      */
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'approved_at' => 'datetime',
         'last_beer_at' => 'datetime',
         'beer_count' => 'integer',
         'last_wine_at' => 'datetime',
@@ -188,6 +194,51 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->isAdmin();
+    }
+
+    /** Let in by an admin. Admins themselves never have to wait. */
+    public function isApproved(): bool
+    {
+        return $this->approved_at !== null || $this->isAdmin();
+    }
+
+    public function scopeApproved(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->whereNotNull('approved_at')->orWhere('role', 'admin'));
+    }
+
+    public function scopeWaiting(Builder $query): void
+    {
+        $query->whereNull('approved_at')->where(fn (Builder $q) => $q->whereNull('role')->orWhere('role', '!=', 'admin'));
+    }
+
+    public function approve(): void
+    {
+        if ($this->isApproved()) {
+            return;
+        }
+
+        $this->forceFill(['approved_at' => now()])->save();
+
+        // Discord or the mail server being down must not undo the approval.
+        rescue(fn () => $this->discord_id && app(DiscordApiService::class)->addMemberRole($this->discord_id));
+
+        if (! str_ends_with($this->email, '@discord.local')) {
+            rescue(fn () => $this->notify(new AccountApproved));
+        }
+    }
+
+    public function revokeApproval(): void
+    {
+        $this->forceFill(['approved_at' => null])->save();
+    }
+
+    /** Called once the account is complete, so admins only hear about real requests. */
+    public function askForApproval(): void
+    {
+        if (! $this->isApproved()) {
+            rescue(fn () => Notification::send(static::where('role', 'admin')->get(), new ApprovalRequested($this)));
+        }
     }
 
     public function isAdmin(): bool
